@@ -61,19 +61,23 @@ jobs:
         run: dotnet build src/Lisp.Host -c Debug
 
       # Собираем сценарий шарда: набор задач, нарезка, прогонщик.
+      # Имя набора — с подчёркиваниями (t_1_2_1_2.tasks.lisp), а подраздел задан точками.
       - name: Run ${{ matrix.subsection }} / shard ${{ matrix.shard }}
         working-directory: lisp
         run: |
-          key=$(echo "${{ matrix.subsection }}" | tr -d '.')
+          set -o pipefail
+          key=$(echo "${{ matrix.subsection }}" | tr '.' '_')
           cat > shard-run.lisp <<EOF
-          (load "lib/rubi/tree/corpus/t_${{ matrix.subsection }}.tasks.lisp")
+          (load "lib/rubi/tree/corpus/t_${key}.tasks.lisp")
           (load "lib/rubi/tree/tools/shard.lisp")
           (define tasks (rt-slice tasks ${{ matrix.shard }} ${{ inputs.shards }}))
           (define rt-limit-s ${{ inputs.timeout_s }})
           (load "lib/rubi/tree/tools/run-tasks.lisp")
           EOF
-          dotnet src/Lisp.Host/bin/Debug/net10.0/Lisp.dll shard-run.lisp \
-            | tee "parity-${{ matrix.subsection }}-s${{ matrix.shard }}.log" | tail -3
+          log="parity-${{ matrix.subsection }}-s${{ matrix.shard }}.log"
+          dotnet src/Lisp.Host/bin/Debug/net10.0/Lisp.dll shard-run.lisp | tee "$log" | tail -3
+          # прогон, который не дошёл до строки итога, не должен считаться успешным
+          grep -qE '^итого ' "$log" || { echo "шард не дал строки итога"; exit 1; }
 
       - name: Upload log
         if: always()
@@ -100,9 +104,12 @@ jobs:
           merge-multiple: true
 
       # Приёмка: ни одного неподтверждённого ответа. Отказы и таймауты допустимы.
+      # pipefail обязателен: без него статус tee скрывает провал сумматора, и джоб
+      # «зелёный», даже когда ни одного лога с итогом не нашлось.
       - name: Sum and check
         working-directory: lisp
         run: |
+          set -o pipefail
           node lib/rubi/tree/tools/sum-parity.mjs ../logs | tee sum.log
           grep -E '^итого' sum.log >> "$GITHUB_STEP_SUMMARY" || true
           if grep -Eq 'bad [1-9]' sum.log; then echo "есть неподтверждённые ответы"; exit 1; fi
