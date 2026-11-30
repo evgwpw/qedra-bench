@@ -1,0 +1,20 @@
+{"id":"blake_blake_blake_197","status":"passed","ms":null,"file":"lean/batch/shard-0018.lean","log":""}
+{"id":"blake_blake_blake_333","status":"failed","ms":null,"file":"lean/batch/shard-0018.lean","log":"`ring_nf` made no progress on the goal"}
+{"id":"hebisch_hebisch_hebisch_10312","status":"passed","ms":null,"file":"lean/batch/shard-0018.lean","log":""}
+{"id":"hebisch_hebisch_hebisch_1786","status":"failed","ms":null,"file":"lean/batch/shard-0018.lean","log":"Type mismatch: After simplification, term | h3 | has type | -5 - 2 * x - 16 * x ^ 2 - 8 * x ^ 4 - x ^ 6 - rexp 2 ≠ 0 | but is expected to have type"}
+{"id":"hebisch_hebisch_hebisch_2237","status":"passed","ms":null,"file":"lean/batch/shard-0018.lean","log":""}
+{"id":"hebisch_hebisch_hebisch_226","status":"passed","ms":null,"file":"lean/batch/shard-0018.lean","log":""}
+{"id":"hebisch_hebisch_hebisch_3973","status":"passed","ms":null,"file":"lean/batch/shard-0018.lean","log":""}
+{"id":"hebisch_hebisch_hebisch_4349","status":"passed","ms":null,"file":"lean/batch/shard-0018.lean","log":""}
+{"id":"hebisch_hebisch_hebisch_666","status":"failed","ms":null,"file":"lean/batch/shard-0018.lean","log":"unsolved goals | x : ℝ | h3 : 2 ≠ 0 | hp2_h1 : 400 - x * 800 + x ^ 2 * 600 - x ^ 3 * 200 + x ^ 4 * 25 ≠ 0 | hp2_h2 : 64 - x * 64 + x ^ 2 * 16 ≠ 0"}
+{"id":"hebisch_hebisch_hebisch_7257","status":"failed","ms":null,"file":"lean/batch/shard-0018.lean","log":"unsolved goals | case e'_9 | x : ℝ | h1 : x ^ 2 - 4 * x + 4 ≠ 0 | h2 : 2 * rexp (rexp (rexp 3 * rexp (rexp (x + 6)))) ≠ 0"}
+{"id":"hebisch_hebisch_hebisch_7338","status":"failed","ms":null,"file":"lean/batch/shard-0018.lean","log":"unsolved goals | x : ℝ | h1 : x ^ 3 + x ^ 2 ≠ 0 | h2 : x ≠ 0 | h3 : 5 * log x ^ 3 / (x ^ 2 + x) ≠ 0"}
+{"id":"hebisch_hebisch_hebisch_7693","status":"timeout","ms":null,"file":"lean/batch/shard-0018.lean","log":"(deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached"}
+{"id":"hebisch_hebisch_hebisch_8289","status":"passed","ms":null,"file":"lean/batch/shard-0018.lean","log":""}
+{"id":"hebisch_hebisch_hebisch_8630","status":"passed","ms":null,"file":"lean/batch/shard-0018.lean","log":""}
+{"id":"hebisch_hebisch_hebisch_9398","status":"failed","ms":null,"file":"lean/batch/shard-0018.lean","log":"unsolved goals | x : ℝ | h2 : x ≠ 0 | h3 : 5 ≠ 0 | h4 : x + log x ≠ 0"}
+{"id":"independent_independent_hearn_problems_14","status":"passed","ms":null,"file":"lean/batch/shard-0018.lean","log":""}
+{"id":"independent_independent_hearn_problems_153","status":"passed","ms":null,"file":"lean/batch/shard-0018.lean","log":""}
+{"id":"independent_independent_timofeev_problems_84","status":"passed","ms":null,"file":"lean/batch/shard-0018.lean","log":""}
+{"id":"mit_bee_mit_bee_mit_bee_131","status":"failed","ms":null,"file":"lean/batch/shard-0018.lean","log":"unsolved goals | x : ℝ | h1 : sin x ^ 4 + cos x ^ 4 ≠ 0 | h2 : 0 < 2 | h3 : cos x ≠ 0"}
+{"id":"mit_bee_mit_bee_mit_bee_65","status":"failed","ms":null,"file":"lean/batch/shard-0018.lean","log":"`simp` made no progress"}
