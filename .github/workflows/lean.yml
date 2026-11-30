@@ -150,7 +150,9 @@ jobs:
             # пилот: пакеты уже собраны генератором (шапка + #print axioms внутри)
             files=(); for id in "${mine[@]}"; do files+=("$dir/$id.lean"); done
             if [ "${{ inputs.norm }}" = "1" ]; then
-              LISP_EXE="$PWD/qedra-src/out/Lisp" node tools/lean/norm-batch.mjs "${files[@]}"
+              # lean из elan: абсолютный путь, иначе дочерний процесс его не находит
+              export LEAN_BIN="$HOME/.elan/bin"
+              LISP_EXE="$PWD/qedra-src/out/Lisp" LEAN_BIN="$LEAN_BIN" node tools/lean/norm-batch.mjs "${files[@]}"
             fi
             node tools/lean/check-batch.mjs "${files[@]}"
           fi

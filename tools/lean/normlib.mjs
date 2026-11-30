@@ -213,6 +213,10 @@ export function closeTheorem({ id, src, genDir, lisp, lean, debug = false }) {
   // P: точные побочные цели field_simp
   const pf = write(`${id}-p`, `${pre}\n  field_simp (discharger := (trace_state; fail "disch"))\n`);
   const pr = lean(pf);
+  // провал запуска Lean нельзя превращать в «нет побочных целей» — иначе проход молча теряется
+  if (pr.error) {
+    return { status: `no-lean: ${pr.error.message}`, bases: order.length, nz: 0 };
+  }
   const ptext = (pr.stdout || '') + (pr.stderr || '');
   if (debug) console.error(`${id}: P код ${pr.status}, выход ${ptext.length} симв.: ${ptext.slice(0, 300)}`);
   const uniqGoals = [...new Set([...ptext.matchAll(/^\s*⊢ (.+?≠ 0)\s*$/gm)].map((m) => m[1].trim()))];
@@ -295,6 +299,7 @@ export function closeTheorem({ id, src, genDir, lisp, lean, debug = false }) {
   const a1text = `${pre}\n${haves}\n  field_simp (discharger := assumption)\n  ring_nf\n`;
   const af1 = write(`${id}-a1`, a1text);
   const a1r = lean(af1);
+  if (a1r.error) return { status: `no-lean: ${a1r.error.message}`, bases: order.length, nz: uniqGoals.length };
   const a1out = (a1r.stdout || '') + (a1r.stderr || '');
   if (a1r.status === 0) {
     return { status: 'passed-a1', closedSrc: a1text, bases: order.length, nz: uniqGoals.length, nzSources };
@@ -356,6 +361,7 @@ export function closeTheorem({ id, src, genDir, lisp, lean, debug = false }) {
   const closedSrc = `${a1text}  linear_combination (norm := ring_nf) ${comb}\n`;
   const af = write(`${id}-a`, closedSrc);
   const ar = lean(af);
+  if (ar.error) return { status: `no-lean: ${ar.error.message}`, bases: order.length, nz: uniqGoals.length };
   const aout = (ar.stdout || '') + (ar.stderr || '');
   const errs = (aout.match(/: error/g) || []).length;
   const status = errs === 0 && ar.status === 0 ? 'passed' : 'failed';
