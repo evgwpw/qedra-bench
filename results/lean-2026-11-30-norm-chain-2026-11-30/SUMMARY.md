@@ -1,7 +1,7 @@
 # Lean: 2026-11-30, снимок cca67e7c9e985165d8eb2c671b9bb5cf7bcfe3ab
 
 - вход: `qedra_ref=rubi-pilot`, осколков 6, таймаут на пакет 900 с
-- прогон: https://github.com/evgwpw/qedra-bench/actions/runs/46510477829
+- прогон: https://github.com/evgwpw/qedra-bench/actions/runs/46521899852
 - всего теорем: 653
 - генератор: `2cba01deed4323816e5a489d2c3dbb95664136a1`, ответов OK 1000, выборка 500 (seed 1), пакетов по 20, тактов на теорему 200000/undefined
 | статус | теорем |
