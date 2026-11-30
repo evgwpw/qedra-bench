@@ -129,10 +129,18 @@ const SRC = [
   '          ((not f) (display " unsupported parse-integrand"))',
   '          ((not F) (display " unsupported parse-answer"))',
   '          (else',
-  '           (let ((r (try (lean-emit-antiderivative f F (string->symbol v) (quote ()) id) #f)))',
+  `           (let ((r (try (lean-emit-antiderivative f F (string->symbol v) (quote ()) id ${has('--norm') ? '(quote chain)' : '(quote ())'}) #f)))`,
   '             (cond ((not r) (display " unsupported error"))',
   '                   ((string? r) (display " ok") (newline) (display r))',
-  '                   ((pair? r) (display " unsupported ") (display (car (cdr r))))',
+  '                   ((pair? r)',
+  '                    ; ответ через erf — пробуем отрицательный сертификат (нет элементарной первообразной)',
+  '                    (let ((neg (if (string-contains? Fs "erf")',
+  '                                   (try (lean-ne-certificate f (string->symbol v)',
+  '                                                             (string-append "qedra_int_" id "_ne"))',
+  '                                        #f)',
+  '                                   #f)))',
+  '                      (cond ((string? neg) (display " negative") (newline) (display neg))',
+  '                            (else (display " unsupported ") (display (car (cdr r)))))))',
   '                   (else (display " unsupported error"))))))',
   '    (newline) (display "===END") (newline)))',
   '(define (pilot-emit path)',
@@ -151,8 +159,10 @@ const SRC = [
 
 let ok = 0;
 let failed = 0;
+let negOk = 0;
 const stats = new Map();
-const sources = new Map(); // leanId -> текст
+const sources = new Map(); // leanId -> текст положительной теоремы
+const negSources = new Map(); // leanId -> полный текст отрицательной теоремы (свой import)
 const notGenerated = [];
 
 for (let start = 0; start < records.length; start += chunk) {
@@ -186,6 +196,11 @@ for (let start = 0; start < records.length; start += chunk) {
         if (kind === 'ok') {
           sources.set(id, buf.join('\n'));
           ok += 1;
+        } else if (kind === 'negative') {
+          // отрицательный сертификат: у него своя шапка (свой import SpivakCalculus.…)
+          negSources.set(id, buf.join('\n'));
+          ok += 1;
+          negOk += 1;
         } else {
           failed += 1;
           const why = reason.join(' ') || 'unknown';
@@ -207,6 +222,41 @@ for (let start = 0; start < records.length; start += chunk) {
 if (ok === 0) {
   console.error('ни одна теорема не сгенерирована');
   process.exit(1);
+}
+
+// ---------- второй проход: закрыватель normlib (только с --norm) ----------
+// Пилот генерирует теоремы в режиме chain, затем каждую пытаемся закрыть нормальной
+// формой; закрытая теорема заменяет исходный текст, а index получает bases/nz/nzSources.
+
+const normInfo = new Map(); // leanId -> { norm, bases, nz, nzSources }
+let normMeta = null;
+if (has('--norm') && sources.size) {
+  const { closeTheorem, narrowSrc, makeLean } = await import('./normlib.mjs');
+  const lean = makeLean({ root });
+  const genDir = join(tmpDir, 'gen-pilot');
+  mkdirSync(genDir, { recursive: true });
+  const statuses = new Map();
+  const bases = new Map();
+  let passedNorm = 0;
+  for (const [id, s] of [...sources]) {
+    const res = closeTheorem({ id, src: narrowSrc(s.replace(/\r\n/g, '\n')), genDir, lisp, lean });
+    statuses.set(res.status, (statuses.get(res.status) || 0) + 1);
+    if (res.closedSrc) {
+      sources.set(id, res.closedSrc);
+      passedNorm += 1;
+      const b = String(res.bases);
+      bases.set(b, (bases.get(b) || 0) + 1);
+    }
+    normInfo.set(id, { norm: res.status, bases: res.bases, nz: res.nz, nzSources: res.nzSources || [] });
+    process.stderr.write(`  norm ${id}: ${res.status}${res.closedSrc ? ` (связей ${res.bases})` : ''}\n`);
+  }
+  normMeta = {
+    tried: sources.size,
+    passed: passedNorm,
+    statuses: Object.fromEntries([...statuses].sort((a, b) => b[1] - a[1])),
+    bases: Object.fromEntries([...bases].sort((a, b) => a[0].localeCompare(b[0]))),
+  };
+  console.log(`второй проход: ${passedNorm} из ${sources.size} закрыто (${JSON.stringify(normMeta.statuses)})`);
 }
 
 // ---------- раскладка по пакетам ----------
@@ -249,11 +299,30 @@ for (const id of ids) {
     file: `shard-${String(batch + 1).padStart(4, '0')}.lean`,
     suite: r.suite || '',
     sub: r.file || '',
+    ...(normInfo.get(id) || {}),
   });
   count += 1;
   if (count >= batchSize) flush();
 }
 flush();
+
+// отрицательные сертификаты («нет элементарной первообразной») — отдельными файлами:
+// у каждого своя шапка импортов (SpivakCalculus.ExpSq / ExpQuadParam / …)
+let negFiles = 0;
+for (const [id, src] of negSources) {
+  const name = `ne-${String(negFiles + 1).padStart(4, '0')}.lean`;
+  negFiles += 1;
+  writeFileSync(join(outDir, name), src.replace(/\r\n/g, '\n'), 'utf8');
+  const r = meta.get(id);
+  index.push({
+    id: r.id,
+    theorem: `qedra_int_${id}_ne`,
+    file: name,
+    suite: r.suite || '',
+    sub: r.file || '',
+    kind: 'negative',
+  });
+}
 
 // узкая шапка — после сборки пакетов (шапка у всех одна, генератор всегда пишет import Mathlib)
 if (has('--narrow') && header && header.startsWith('import Mathlib')) {
@@ -280,7 +349,8 @@ if (packPath) {
       kind: 'meta',
       generator: (head.stdout || '').trim(),
       sample, seed, batch: batchSize, heartbeats,
-      answers: records.length, generated: ok, notGenerated: failed,
+      answers: records.length, generated: ok, notGenerated: failed, negative: negOk,
+      norm: normMeta,
       sources: perSource,
       created: new Date().toISOString(),
     },
@@ -296,6 +366,6 @@ if (packPath) {
 }
 
 console.log(`записей-ответов OK: ${records.length} (${Object.entries(perSource).map(([k, v]) => `${k}: ${v.taken} из ${v.ok}`).join(', ')})`);
-console.log(`сгенерировано: ${ok}, не переведено: ${failed}, пакетов: ${batch} по ${batchSize}`);
+console.log(`сгенерировано: ${ok} (из них отрицательных: ${negOk}), не переведено: ${failed}, пакетов: ${batch} по ${batchSize}`);
 if (stats.size) console.log('причины: ' + [...stats.entries()].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k}=${v}`).join(', '));
 console.log(`→ ${outDir}`);
