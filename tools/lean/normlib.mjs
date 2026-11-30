@@ -360,10 +360,12 @@ export function closeTheorem({ id, src, genDir, lisp, lean, debug = false }) {
   return { status, closedSrc: status === 'passed' ? closedSrc : null, bases: order.length, nz: uniqGoals.length, nzSources, comb, errs };
 }
 
-// окружение Lean: прямой lean.exe с LEAN_PATH (lake env офлайн висит)
+// окружение Lean: прямой lean.exe с LEAN_PATH (lake env офлайн висит).
+// На раннере Linux lean ставится elan'ом, поэтому имя и разделители — по платформе.
 export function makeLean({ root, leanBin }) {
   const leanRoot = join(root, 'qedra-lean');
-  const bin = leanBin || process.env.LEAN_BIN || 'E:\\GD\\lean-4.34.0-rc2-windows\\bin';
+  const win = process.platform === 'win32';
+  const bin = leanBin || process.env.LEAN_BIN || (win ? 'E:\\GD\\lean-4.34.0-rc2-windows\\bin' : '');
   const parts = [leanRoot, join(leanRoot, '.lake', 'build', 'lib', 'lean')];
   const pk = join(leanRoot, '.lake', 'packages');
   try {
@@ -371,6 +373,8 @@ export function makeLean({ root, leanBin }) {
       if (d.isDirectory()) parts.push(join(pk, d.name, '.lake', 'build', 'lib', 'lean'));
     }
   } catch { /* каталога пакетов может не быть — LEAN_PATH соберётся из основных */ }
-  const env = { ...process.env, PATH: `${bin};${process.env.PATH || ''}`, LEAN_PATH: parts.join(';') };
-  return (f) => spawnSync(join(bin, 'lean.exe'), [f], { encoding: 'utf8', timeout: 300000, maxBuffer: 1 << 28, env });
+  const sep = win ? ';' : ':';
+  const exe = win ? 'lean.exe' : (bin ? join(bin, 'lean') : 'lean');
+  const env = { ...process.env, PATH: bin ? `${bin}${sep}${process.env.PATH || ''}` : process.env.PATH, LEAN_PATH: parts.join(sep) };
+  return (f) => spawnSync(exe, [f], { encoding: 'utf8', timeout: 300000, maxBuffer: 1 << 28, env });
 }

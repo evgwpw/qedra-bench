@@ -28,6 +28,10 @@ name: lean
         description: Число осколков (по одному job на осколок)
         default: "4"
         required: true
+      norm:
+        description: "второй проход (закрыватель) для source=pilot: 1 — включить"
+        default: "0"
+        required: false
       timeout_s:
         description: Таймаут на пакет, секунды
         default: "900"
@@ -50,7 +54,7 @@ jobs:
   check:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 240
     strategy:
       fail-fast: false
       matrix:
@@ -96,6 +100,19 @@ jobs:
           du -sh .lake || true
           cat lean-toolchain
 
+      - name: Lisp для второго прохода
+        if: inputs.source == 'pilot' && inputs.norm == '1'
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Сборка Lisp (Qedra)
+        if: inputs.source == 'pilot' && inputs.norm == '1'
+        run: |
+          git clone --quiet --depth 1 https://github.com/evgwpw/Qedra.git qedra-src
+          cd qedra-src
+          dotnet publish src/Lisp.Host/Lisp.Host.fsproj -c Release -r linux-x64 --self-contained true -o out -nologo -p:DebugType=None -p:DebugSymbols=false
+
       - name: Пакет и проверка осколка
         env:
           LEAN_TIMEOUT_MS: ${{ format('{0}000', inputs.timeout_s) }}
@@ -132,6 +149,9 @@ jobs:
           else
             # пилот: пакеты уже собраны генератором (шапка + #print axioms внутри)
             files=(); for id in "${mine[@]}"; do files+=("$dir/$id.lean"); done
+            if [ "${{ inputs.norm }}" = "1" ]; then
+              LISP_EXE="$PWD/qedra-src/out/Lisp" node tools/lean/norm-batch.mjs "${files[@]}"
+            fi
             node tools/lean/check-batch.mjs "${files[@]}"
           fi
           # пустой файл результатов — признак сбоя конвейера, а не «нечего проверять»
@@ -146,6 +166,7 @@ jobs:
             lean/pilot/index.jsonl
             lean/pilot/not-generated.jsonl
             lean/pilot/meta.json
+            lean/pilot/norm-summary.json
             snapshot.sha
           if-no-files-found: warn
 
