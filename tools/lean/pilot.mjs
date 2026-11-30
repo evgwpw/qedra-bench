@@ -129,7 +129,7 @@ const SRC = [
   '          ((not f) (display " unsupported parse-integrand"))',
   '          ((not F) (display " unsupported parse-answer"))',
   '          (else',
-  `           (let ((r (try (lean-emit-antiderivative f F (string->symbol v) (quote ()) id ${has('--norm') ? '(quote chain)' : '(quote ())'}) #f)))`,
+  `           (let ((r (try (lean-emit-antiderivative f F (string->symbol v) (quote ()) id ${has('--norm') || has('--chain') ? '(quote chain)' : '(quote ())'}) #f)))`,
   '             (cond ((not r) (display " unsupported error"))',
   '                   ((string? r) (display " ok") (newline) (display r))',
   '                   ((pair? r)',
