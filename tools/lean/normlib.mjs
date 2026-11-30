@@ -32,9 +32,11 @@ export const NARROW = [
   'import Mathlib.Tactic',
 ].join('\n');
 
-// шапка генератора начинается с `import Mathlib`; заменяем её узкой и ставим лимит тактов
+// шапка генератора начинается ровно с `import Mathlib` (одна строка); узкую шапку не трогаем,
+// иначе NARROW подставится второй раз и в файле появятся дубли импортов
 export function narrowSrc(s) {
-  let t = s.startsWith('import Mathlib') ? NARROW + s.slice('import Mathlib'.length) : s;
+  const wide = 'import Mathlib\n';
+  let t = s.startsWith(wide) ? NARROW + s.slice(wide.length) : s;
   const at = t.indexOf('theorem qedra_int_');
   if (at > 0 && !t.slice(0, at).includes('maxHeartbeats')) {
     t = `${t.slice(0, at)}set_option maxHeartbeats 200000 in\n${t.slice(at)}`;
