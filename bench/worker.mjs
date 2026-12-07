@@ -25,8 +25,11 @@ async function run(task, timeoutSec) {
   if (text === null) {
     return { ...base, status: 'untranslated', verdict: 'untranslated', detail: { reason: why }, ms: 0, pretty: null };
   }
+  // пределы корпуса — тоже синтаксис SymPy (oo, -oo, pi/2): переводятся, как подынтегральное; иначе oo читается переменной
+  const lim = (s) => (s === null || s === undefined ? s : (translate(String(s)).text ?? String(s)));
+  const lower = lim(task.lower), upper = lim(task.upper);
   const code = task.lower !== null && task.lower !== undefined
-    ? `integrate(${text}, ${task.variable}, ${task.lower}, ${task.upper})`
+    ? `integrate(${text}, ${task.variable}, ${lower}, ${upper})`
     : `${FN}(${text}, ${task.variable})`;
   const r = await lisp.math(code, timeoutMs);
   // ms — бюджет (как раньше, его читают другие скрипты), ms_real — фактическое время до ответа/страховки
@@ -54,7 +57,7 @@ async function run(task, timeoutSec) {
   }
   let v;
   if (task.lower !== null && task.lower !== undefined) {
-    v = await checkDefinite(lisp, res, task.value, text, task.variable, task.lower, task.upper, timeoutMs);
+    v = await checkDefinite(lisp, res, task.value, text, task.variable, lower, upper, timeoutMs);
   } else {
     v = await checkIndefinite(lisp, text, res, task.variable, timeoutMs);
   }
