@@ -25,7 +25,7 @@ async function run(task, timeoutSec) {
   if (text === null) {
     return { ...base, status: 'untranslated', verdict: 'untranslated', detail: { reason: why }, ms: 0, pretty: null };
   }
-  // пределы корпуса — тоже синтаксис SymPy (oo, -oo, pi/2): переводятся, как подынтегральное; иначе oo читается переменной
+  // пределы корпуса записаны так же, как подынтегральное (oo, -oo, pi/2), и переводятся тем же translate; иначе oo читается переменной
   const lim = (s) => (s === null || s === undefined ? s : (translate(String(s)).text ?? String(s)));
   const lower = lim(task.lower), upper = lim(task.upper);
   const code = task.lower !== null && task.lower !== undefined
