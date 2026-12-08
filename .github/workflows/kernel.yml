@@ -1,0 +1,204 @@
+name: kernel
+
+# Пилот рефлексивного ядра Qedra (checkIntegral*) на раннере.
+# Пакет — tgz с emission.txt (##id + #eval/unsupported) и исходниками lean/kernel/Qedra/Kernel/*.lean.
+# Олеаны ядра собираются один раз (job build), проверки идут осколками, внутри — пачками,
+# чтобы зависание пачки не теряло остальные.
+
+"on":
+  workflow_dispatch:
+    inputs:
+      pack:
+        description: "tgz с emission.txt и lean/kernel/Qedra/Kernel/*.lean"
+        default: lean/kernel/kernel-pack.tgz
+        required: true
+      lisp_ref:
+        description: "Метка источника (ветка@sha) — попадает в SUMMARY"
+        default: ""
+        required: false
+      shards:
+        description: Число осколков
+        default: "4"
+        required: true
+      chunk:
+        description: "Проверок в одном процессе lean"
+        default: "20"
+        required: true
+      timeout_s:
+        description: "Таймаут пачки, секунды"
+        default: "600"
+        required: true
+      run_label:
+        description: "Суффикс каталога results"
+        default: ""
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.gen.outputs.shards }}
+    steps:
+      - id: gen
+        env:
+          N: ${{ inputs.shards }}
+        run: echo "shards=$(node -e 'console.log(JSON.stringify(Array.from({length:+process.env.N},(_,i)=>String(i+1))))')" >> "$GITHUB_OUTPUT"
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Пакет пилота
+        run: |
+          mkdir -p kernel
+          tar -xzf "${{ inputs.pack }}" -C kernel
+          find kernel -name '*.lean' | sort
+
+      - name: Проект с mathlib (пины из tools/lean/setup)
+        run: |
+          mkdir -p qedra-lean
+          cp tools/lean/setup/lean-toolchain tools/lean/setup/lakefile.lean tools/lean/setup/lake-manifest.json qedra-lean/
+
+      - name: elan и toolchain
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan.sh
+          sh /tmp/elan.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Кэш олеанов mathlib
+        uses: actions/cache@v4
+        with:
+          path: qedra-lean/.lake
+          key: lean-oleans-${{ hashFiles('tools/lean/setup/lake-manifest.json') }}
+
+      - name: Зависимости и олеаны mathlib
+        working-directory: qedra-lean
+        run: |
+          if [ ! -d .lake/packages/mathlib ]; then lake update mathlib; fi
+          lake exe cache get
+
+      - name: Исходники ядра
+        run: |
+          mkdir -p qedra-lean/Qedra
+          cp -r kernel/lean/kernel/Qedra/Kernel qedra-lean/Qedra/Kernel
+
+      - name: Олеаны ядра (порядок импортов)
+        working-directory: qedra-lean
+        run: |
+          mkdir -p .lake/build/lib/lean/Qedra/Kernel
+          for m in Elliptic Erfi Basic Deriv Poly Norm Sign Sound Integral Rel Diff; do
+            echo "== $m"
+            lake env lean -o ".lake/build/lib/lean/Qedra/Kernel/$m.olean" "Qedra/Kernel/$m.lean"
+          done
+
+      - name: Артефакт олеанов
+        run: |
+          cd qedra-lean/.lake/build/lib/lean
+          tar -czf "$GITHUB_WORKSPACE/kernel-oleans.tgz" Qedra
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kernel-oleans
+          path: kernel-oleans.tgz
+
+  check:
+    needs: [plan, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Пакет пилота
+        run: |
+          mkdir -p kernel
+          tar -xzf "${{ inputs.pack }}" -C kernel
+
+      - name: Проект с mathlib (пины из tools/lean/setup)
+        run: |
+          mkdir -p qedra-lean
+          cp tools/lean/setup/lean-toolchain tools/lean/setup/lakefile.lean tools/lean/setup/lake-manifest.json qedra-lean/
+
+      - name: elan и toolchain
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan.sh
+          sh /tmp/elan.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Кэш олеанов mathlib
+        uses: actions/cache@v4
+        with:
+          path: qedra-lean/.lake
+          key: lean-oleans-${{ hashFiles('tools/lean/setup/lake-manifest.json') }}
+
+      - name: Зависимости и олеаны mathlib
+        working-directory: qedra-lean
+        run: |
+          if [ ! -d .lake/packages/mathlib ]; then lake update mathlib; fi
+          lake exe cache get
+
+      - name: Олеаны ядра из build
+        uses: actions/download-artifact@v4
+        with:
+          name: kernel-oleans
+          path: .
+
+      - name: Распаковать олеаны в проект
+        run: |
+          mkdir -p qedra-lean/.lake/build/lib/lean
+          tar -xzf kernel-oleans.tgz -C qedra-lean/.lake/build/lib/lean
+
+      - name: Осколок и прогон
+        env:
+          SHARD: ${{ matrix.shard }}
+          LEAN_BIN: ${{ github.workspace }}/.elan/bin
+        run: |
+          export LEAN_BIN="$HOME/.elan/bin"
+          node tools/lean/kernel-batch.mjs gen kernel "${SHARD}" "${{ inputs.shards }}" "${{ inputs.chunk }}" kernel/work
+          node tools/lean/kernel-batch.mjs run kernel/work "${{ inputs.timeout_s }}" "research/lean/kernel-results-${SHARD}.jsonl"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kernel-${{ matrix.shard }}
+          path: research/lean/kernel-results-*.jsonl
+          if-no-files-found: error
+
+  merge:
+    needs: [plan, check]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Сводка
+        env:
+          LISP_REF: ${{ inputs.lisp_ref }}
+          SHARDS: ${{ inputs.shards }}
+          TIMEOUT_S: ${{ inputs.timeout_s }}
+          RUN_LABEL: ${{ inputs.run_label }}
+        run: node tools/lean/kernel-summary.mjs artifacts
+
+      - name: Коммит результатов
+        run: |
+          git config user.name "Evgeniy Veprikov"
+          git config user.email "10131262+evgwpw@users.noreply.github.com"
+          git add results
+          git commit -m "Kernel pilot results (${{ inputs.lisp_ref }}, ${{ inputs.shards }} shards)" || echo "no changes"
+          git pull --rebase origin main
+          git push
