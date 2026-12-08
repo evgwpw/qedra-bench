@@ -48,6 +48,8 @@ if (mode === 'gen') {
 } else if (mode === 'run') {
   const [outDir, timeoutS, resultsPath] = process.argv.slice(3);
   const timeoutMs = Number(timeoutS) * 1000;
+  // каталога research/lean в чистом чек-ауте нет — создаём, иначе запись результатов падает
+  mkdirSync(dirname(resultsPath), { recursive: true });
   writeFileSync(resultsPath, '');
   const manifest = JSON.parse(readFileSync(join(outDir, 'shard-' + process.env.SHARD + '.json'), 'utf8'));
   const leanBin = process.env.LEAN_BIN || '';
