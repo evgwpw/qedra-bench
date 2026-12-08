@@ -62,7 +62,7 @@ jobs:
       - name: Проект с mathlib (пины из tools/lean/setup)
         run: |
           mkdir -p qedra-lean
-          cp tools/lean/setup/lean-toolchain tools/lean/setup/lakefile.lean tools/lean/setup/lake-manifest.json qedra-lean/
+          cp tools/lean/setup-kernel/lean-toolchain tools/lean/setup-kernel/lakefile.lean tools/lean/setup-kernel/lake-manifest.json qedra-lean/
 
       - name: elan и toolchain
         run: |
@@ -74,7 +74,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: qedra-lean/.lake
-          key: lean-oleans-${{ hashFiles('tools/lean/setup/lake-manifest.json') }}
+          key: lean-oleans-kernel-${{ hashFiles('tools/lean/setup-kernel/lake-manifest.json') }}
 
       - name: Зависимости и олеаны mathlib
         working-directory: qedra-lean
@@ -125,7 +125,7 @@ jobs:
       - name: Проект с mathlib (пины из tools/lean/setup)
         run: |
           mkdir -p qedra-lean
-          cp tools/lean/setup/lean-toolchain tools/lean/setup/lakefile.lean tools/lean/setup/lake-manifest.json qedra-lean/
+          cp tools/lean/setup-kernel/lean-toolchain tools/lean/setup-kernel/lakefile.lean tools/lean/setup-kernel/lake-manifest.json qedra-lean/
 
       - name: elan и toolchain
         run: |
@@ -137,7 +137,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: qedra-lean/.lake
-          key: lean-oleans-${{ hashFiles('tools/lean/setup/lake-manifest.json') }}
+          key: lean-oleans-kernel-${{ hashFiles('tools/lean/setup-kernel/lake-manifest.json') }}
 
       - name: Зависимости и олеаны mathlib
         working-directory: qedra-lean
