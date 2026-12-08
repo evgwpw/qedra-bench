@@ -44,7 +44,10 @@ async function run(task, timeoutSec) {
       ? true
       : isElementary(task.integral);
     const falseNe = elementary || task.suite === 'hebisch';
-    return { ...rec, verdict: falseNe ? 'FALSE-NE' : 'nonelementary' };
+    // доказательство при допущении «параметры генерические» (условие risch-generic): верно для общих значений,
+    // особые не проверены — мера релиза такое «доказано» не засчитывает
+    const generic = (ans.conditions ?? []).some((c) => /^\(risch-generic\b/.test(c.sexpr ?? ''));
+    return { ...rec, verdict: falseNe ? 'FALSE-NE' : 'nonelementary', ...(generic ? { generic: true } : {}) };
   }
   if (ans.status === 'unknown') return { ...rec, verdict: 'UNKNOWN' };
   const res = typeof ans.result === 'string' ? ans.result : '';
