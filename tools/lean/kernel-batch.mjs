@@ -1,11 +1,11 @@
 // Пилот рефлексивного ядра на стенде: генерация осколков из emission.txt и прогон `#eval`-проверок.
 //   node tools/lean/kernel-batch.mjs gen <packDir> <shard> <shards> <chunk> <outDir>
-//   node tools/lean/kernel-batch.mjs run <outDir> <timeoutMs> <resultsPath>
+//   node tools/lean/kernel-batch.mjs run <packDir> <outDir> <timeoutS> <resultsPath>
 // Записи emission.txt: строка «##<id>», затем либо «#eval check…», либо текст «unsupported…».
-// Проверки делятся по осколкам, внутри осколка — пачками по <chunk> (один процесс lean на пачку,
-// падение по таймауту не теряет остальные пачки).
+// Таймаут — на проверку: если пачка не досчиталась (медленная проверка или ошибка), она делится
+// пополам и перезапускается; одиночная проверка при таймауте помечается `timeout`.
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync, appendFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync, appendFileSync } from 'node:fs';
 import { join, resolve, dirname, delimiter } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -17,13 +17,13 @@ const HEADER = 'import Qedra.Kernel.Integral\nimport Qedra.Kernel.Rel\n\nopen Qe
 
 function records(packDir) {
   const lines = readFileSync(join(packDir, 'emission.txt'), 'utf8').split('\n').map((s) => s.trim());
-  const out = [];
+  const out = new Map();
   let cur = null;
   for (const l of lines) {
     if (!l) continue;
     if (l.startsWith('##')) { cur = l.slice(2); continue; }
     if (!cur) continue;
-    out.push({ id: cur, eval: l.startsWith('#eval ') ? l.slice(6) : null });
+    out.set(cur, l.startsWith('#eval ') ? l.slice(6) : null);
     cur = null;
   }
   return out;
@@ -33,33 +33,40 @@ if (mode === 'gen') {
   const [packDir, shardS, shardsS, chunkS, outDir] = process.argv.slice(3);
   const shard = Number(shardS); const shards = Number(shardsS); const chunk = Number(chunkS);
   mkdirSync(outDir, { recursive: true });
-  const all = records(packDir).filter((r) => r.eval);
+  const all = [...records(packDir)].filter(([, e]) => e);
   const mine = all.filter((_, i) => i % shards === shard - 1);
   const manifest = [];
   for (let c = 0; c * chunk < mine.length; c++) {
     const part = mine.slice(c * chunk, (c + 1) * chunk);
     const file = join(outDir, `chunk-${shard}-${c + 1}.lean`);
-    const body = part.map((r) => `#eval IO.println (toString (${r.eval}) ++ "|${r.id}")`).join('\n');
+    const body = part.map(([id, e]) => `#eval IO.println (toString (${e}) ++ "|${id}")`).join('\n');
     writeFileSync(file, HEADER + body + '\n', 'utf8');
-    manifest.push({ file, keys: part.map((r) => r.id) });
+    manifest.push({ file, keys: part.map(([id]) => id) });
   }
   writeFileSync(join(outDir, `shard-${shard}.json`), JSON.stringify({ shard, shards, total: mine.length, chunks: manifest }, null, 1));
   console.log(`осколок ${shard}/${shards}: записей ${mine.length}, пачек ${manifest.length}`);
 } else if (mode === 'run') {
-  const [outDir, timeoutS, resultsPath] = process.argv.slice(3);
+  const [packDir, outDir, timeoutS, resultsPath] = process.argv.slice(3);
   const timeoutMs = Number(timeoutS) * 1000;
-  // каталога research/lean в чистом чек-ауте нет — создаём, иначе запись результатов падает
   mkdirSync(dirname(resultsPath), { recursive: true });
+  mkdirSync(outDir, { recursive: true });
   writeFileSync(resultsPath, '');
+  const all = records(packDir);
   const manifest = JSON.parse(readFileSync(join(outDir, 'shard-' + process.env.SHARD + '.json'), 'utf8'));
   const leanBin = process.env.LEAN_BIN || '';
   const env = { ...process.env };
   if (leanBin) env.PATH = `${leanBin}${delimiter}${process.env.PATH || ''}`;
-  let ok = 0; let bad = 0; let timeouts = 0; let errors = 0;
-  for (const ch of manifest.chunks) {
-    const abs = resolve(ch.file);
+
+  const counts = { true: 0, false: 0, timeout: 0, error: 0 };
+  let seq = 0;
+
+  // Один запуск группы: пишет файл, гоняет lean, возвращает найденные вердикты и признак сбоя.
+  const runGroup = (keys) => {
+    const file = join(outDir, `run-${process.env.SHARD}-${++seq}.lean`);
+    const body = keys.map((id) => `#eval IO.println (toString (${all.get(id)}) ++ "|${id}")`).join('\n');
+    writeFileSync(file, HEADER + body + '\n', 'utf8');
     const started = Date.now();
-    const p = spawnSync('timeout', ['--signal=KILL', `${timeoutS}s`, 'lake', 'env', 'lean', abs], {
+    const p = spawnSync('timeout', ['--signal=KILL', `${timeoutS}s`, 'lake', 'env', 'lean', resolve(file)], {
       cwd: project, env, encoding: 'utf8', timeout: timeoutMs + 60000, maxBuffer: 256 * 1024 * 1024,
     });
     const ms = Date.now() - started;
@@ -68,19 +75,37 @@ if (mode === 'gen') {
       const m = /^(true|false)\|(\S+)$/.exec(line.trim());
       if (m) seen.set(m[2], m[1]);
     }
-    for (const key of ch.keys) {
-      let status = seen.get(key) ?? null;
-      if (!status) status = p.status === 124 || p.status === 137 ? 'timeout' : 'error';
-      if (status === 'true') ok++; else if (status === 'false') bad++; else if (status === 'timeout') timeouts++; else errors++;
-      appendFileSync(resultsPath, JSON.stringify({ id: key, status, ms, file: ch.file }) + '\n');
+    const killed = p.status === 124 || p.status === 137 || (p.error && p.error.code === 'ETIMEDOUT');
+    if (seen.size < keys.length && (p.stderr || '').trim()) {
+      const err = (p.stderr || '').trim().split('\n').slice(0, 2).join(' | ');
+      console.log(`группа ${keys.length}: ${seen.size}/${keys.length}, ${err.slice(0, 200)}`);
     }
-    if (seen.size < ch.keys.length && (p.stderr || '').trim()) {
-      const err = (p.stderr || '').trim().split('\n').slice(0, 3).join(' | ');
-      console.log(`пачка ${ch.file}: ${seen.size}/${ch.keys.length}, ${err.slice(0, 300)}`);
+    return { seen, ms, killed };
+  };
+
+  const handle = (keys) => {
+    const { seen, ms, killed } = runGroup(keys);
+    for (const [id, v] of seen) {
+      counts[v]++;
+      appendFileSync(resultsPath, JSON.stringify({ id, status: v, ms, file: 'group-' + keys.length }) + '\n');
     }
-  }
-  console.log(`осколок ${manifest.shard}: true ${ok}, false ${bad}, timeout ${timeouts}, error ${errors}`);
-  if (ok + bad + timeouts + errors !== manifest.total) {
+    const missing = keys.filter((k) => !seen.has(k));
+    if (!missing.length) return;
+    if (missing.length === 1) {
+      const st = killed ? 'timeout' : 'error';
+      counts[st]++;
+      appendFileSync(resultsPath, JSON.stringify({ id: missing[0], status: st, ms, file: 'group-1' }) + '\n');
+      return;
+    }
+    // Пачка переживает таймаут одной проверки: делим остаток пополам и повторяем.
+    const half = Math.ceil(missing.length / 2);
+    handle(missing.slice(0, half));
+    handle(missing.slice(half));
+  };
+
+  for (const ch of manifest.chunks) handle(ch.keys);
+  console.log(`осколок ${manifest.shard}: true ${counts.true}, false ${counts.false}, timeout ${counts.timeout}, error ${counts.error}`);
+  if (counts.true + counts.false + counts.timeout + counts.error !== manifest.total) {
     console.error('счёт не сходится с манифестом');
     process.exit(1);
   }

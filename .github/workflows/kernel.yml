@@ -163,7 +163,7 @@ jobs:
         run: |
           export LEAN_BIN="$HOME/.elan/bin"
           node tools/lean/kernel-batch.mjs gen kernel "${SHARD}" "${{ inputs.shards }}" "${{ inputs.chunk }}" kernel/work
-          node tools/lean/kernel-batch.mjs run kernel/work "${{ inputs.timeout_s }}" "research/lean/kernel-results-${SHARD}.jsonl"
+          node tools/lean/kernel-batch.mjs run kernel kernel/work "${{ inputs.timeout_s }}" "research/lean/kernel-results-${SHARD}.jsonl"
 
       - uses: actions/upload-artifact@v4
         if: always()
