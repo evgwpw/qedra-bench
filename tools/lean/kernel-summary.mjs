@@ -31,6 +31,22 @@ if (!rows.length) { console.error('нет результатов пилота');
 rows.sort((a, b) => a.id.localeCompare(b.id));
 writeFileSync(join(outDir, 'results.jsonl'), rows.map((r) => JSON.stringify(r)).join('\n') + '\n');
 
+// «Не посчитано»: id из пакета (проверки с #eval), которых нет в результатах — снятые осколки.
+const pack = (process.env.PACK || '').trim();
+let missing = [];
+if (pack) {
+  try {
+    const ids = [];
+    let cur = null;
+    for (const l of readFileSync(pack, 'utf8').split('\n')) {
+      if (l.startsWith('##')) { cur = l.slice(2).trim(); continue; }
+      if (cur && l.trim()) { if (l.startsWith('#eval ')) ids.push(cur); cur = null; }
+    }
+    const have = new Set(rows.map((r) => r.id));
+    missing = ids.filter((id) => !have.has(id));
+  } catch { /* пакета нет — колонку не пишем */ }
+}
+
 const count = (s) => rows.filter((r) => r.status === s).length;
 const total = rows.length;
 const summary = [
@@ -45,7 +61,9 @@ const summary = [
   `| timeout | ${count('timeout')} |`,
   `| error | ${count('error')} |`,
   `| **всего** | **${total}** |`,
+  ...(pack ? [`| не посчитано | ${missing.length} |`] : []),
   '',
+  ...(missing.length ? [`Первые не посчитанные (${missing.length}): ${missing.slice(0, 20).join(', ')}${missing.length > 20 ? ', …' : ''}`, ''] : []),
   'Проверок нет в `unsupported` (эмиттер их не печатает) — они в пилот не входят.',
   '',
 ];

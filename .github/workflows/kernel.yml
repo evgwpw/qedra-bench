@@ -25,9 +25,13 @@ name: kernel
         default: "20"
         required: true
       timeout_s:
-        description: "Таймаут пачки, секунды"
-        default: "600"
+        description: "Таймаут пачки, секунды (медленная проверка стоит не больше этого)"
+        default: "120"
         required: true
+      skip_ids:
+        description: "Файл id (по одному в строке) — уже посчитанные, не запускать; пусто — все"
+        default: ""
+        required: false
       run_label:
         description: "Суффикс каталога results"
         default: ""
@@ -109,7 +113,8 @@ jobs:
   check:
     needs: [plan, build]
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    # меньше 4 ч: при переборе merge должен успеть собрать сводку и закоммитить
+    timeout-minutes: 220
     strategy:
       fail-fast: false
       matrix:
@@ -162,7 +167,12 @@ jobs:
           LEAN_BIN: ${{ github.workspace }}/.elan/bin
         run: |
           export LEAN_BIN="$HOME/.elan/bin"
-          node tools/lean/kernel-batch.mjs gen kernel "${SHARD}" "${{ inputs.shards }}" "${{ inputs.chunk }}" kernel/work
+          SKIP="${{ inputs.skip_ids }}"
+          if [ -n "$SKIP" ]; then
+            node tools/lean/kernel-batch.mjs gen kernel "${SHARD}" "${{ inputs.shards }}" "${{ inputs.chunk }}" kernel/work "$SKIP"
+          else
+            node tools/lean/kernel-batch.mjs gen kernel "${SHARD}" "${{ inputs.shards }}" "${{ inputs.chunk }}" kernel/work
+          fi
           node tools/lean/kernel-batch.mjs run kernel kernel/work "${{ inputs.timeout_s }}" "research/lean/kernel-results-${SHARD}.jsonl"
 
       - uses: actions/upload-artifact@v4
@@ -186,12 +196,18 @@ jobs:
         with:
           path: artifacts
 
+      - name: Пакет (emission.txt — для строки «не посчитано»)
+        run: |
+          mkdir -p kernel
+          tar -xzf "${{ inputs.pack }}" -C kernel emission.txt
+
       - name: Сводка
         env:
           LISP_REF: ${{ inputs.lisp_ref }}
           SHARDS: ${{ inputs.shards }}
           TIMEOUT_S: ${{ inputs.timeout_s }}
           RUN_LABEL: ${{ inputs.run_label }}
+          PACK: kernel/emission.txt
         run: node tools/lean/kernel-summary.mjs artifacts
 
       - name: Коммит результатов

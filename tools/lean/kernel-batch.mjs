@@ -30,10 +30,15 @@ function records(packDir) {
 }
 
 if (mode === 'gen') {
-  const [packDir, shardS, shardsS, chunkS, outDir] = process.argv.slice(3);
+  const [packDir, shardS, shardsS, chunkS, outDir, skipFile] = process.argv.slice(3);
   const shard = Number(shardS); const shards = Number(shardsS); const chunk = Number(chunkS);
   mkdirSync(outDir, { recursive: true });
-  const all = [...records(packDir)].filter(([, e]) => e);
+  let all = [...records(packDir)].filter(([, e]) => e);
+  // Дозапуск: id, уже имеющие статус в прошлых прогонах, не генерируются заново.
+  if (skipFile) {
+    const skip = new Set(readFileSync(skipFile, 'utf8').split('\n').map((s) => s.trim()).filter(Boolean));
+    all = all.filter(([id]) => !skip.has(id));
+  }
   const mine = all.filter((_, i) => i % shards === shard - 1);
   const manifest = [];
   for (let c = 0; c * chunk < mine.length; c++) {
