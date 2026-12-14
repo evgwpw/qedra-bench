@@ -11,7 +11,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const project = join(root, 'qedra-lean');
 const verify = join(project, '.lean-verify');
 const resultsPath = process.env.BATCH_RESULTS || join(root, 'research', 'lean', 'batch-results.jsonl');
-const LEAN_BIN = process.env.LEAN_BIN_DIR || (process.platform === 'win32' ? 'E:\\GD\\lean-4.34.0-rc2-windows\\bin' : '');
+const LEAN_BIN = process.env.LEAN_BIN_DIR || (process.platform === 'win32' ? 'E:\\GD\\lean-4.36.0-windows\\bin' : '');
 const timeoutMs = Number(process.env.LEAN_TIMEOUT_MS || 900000);
 const ALLOWED = new Set(['propext', 'Classical.choice', 'Quot.sound']);
 // Разделитель PATH разный в Windows и Linux: с «;» на раннере PATH ломается и lake не находится.
@@ -76,6 +76,8 @@ for (const f of files) {
     env: childEnv,
     encoding: 'utf8',
     timeout: timeoutMs,
+    // на пакет из нескольких теорем Lean печатает много предупреждений — 1 МБ по умолчанию мало (ENOBUFS)
+    maxBuffer: 64 * 1024 * 1024,
   });
   if (r.error) {
     // Процессный таймаут: теоремы пакета не проверились вовсе — это timeout, а не «не запустилось».
