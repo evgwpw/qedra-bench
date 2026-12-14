@@ -1,0 +1,243 @@
+# Lean: 2026-12-14, снимок 3be23662f94f5d793742a311d8a6895424465c7b
+
+- вход: `qedra_ref=rubi-pilot`, осколков 6, таймаут на пакет 900 с
+- прогон: https://github.com/evgwpw/qedra-bench/actions/runs/49403024911
+- всего теорем: 219
+| статус | теорем |
+|---|---|
+| passed | 0 |
+| failed | 55 |
+| failed-axioms | 0 |
+| timeout | 0 |
+| vacuous? | 0 |
+| unknown | 164 |
+
+| осколок | всего | passed | failed | failed-axioms | timeout | vacuous? | unknown |
+|---|---|---|---|---|---|---|---|
+| lean-1 | 40 | 0 | 9 | 0 | 0 | 0 | 31 |
+| lean-2 | 40 | 0 | 11 | 0 | 0 | 0 | 29 |
+| lean-3 | 40 | 0 | 11 | 0 | 0 | 0 | 29 |
+| lean-4 | 39 | 0 | 8 | 0 | 0 | 0 | 31 |
+| lean-5 | 40 | 0 | 8 | 0 | 0 | 0 | 32 |
+| lean-6 | 20 | 0 | 8 | 0 | 0 | 0 | 12 |
+## Не passed
+
+- `t_4_3_1_2_102` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_103` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_104` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_109` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_110` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_111` — failed: unsolved goals | case e'_4 | a c d x : ℂ | h29 : cos (c + d * x) ≠ 0 | h35 : 7 * d * (I * a * (sin (c + d * x) / cos (c + d * x)) + a) ≠ 0
+- `t_4_3_1_2_117` — failed: unsolved goals | case e'_4 | a c d x : ℂ | h22 : cos (c + d * x) ≠ 0 | h29 : 4 * d * (I * a ^ 2 * (sin (c + d * x) / cos (c + d * x)) + a ^ 2) ≠ 0
+- `t_4_3_1_2_118` — failed: unsolved goals | case e'_4 | a c d x : ℂ | h23 : cos (c + d * x) ≠ 0 | h30 : 12 * d * (I * a * (sin (c + d * x) / cos (c + d * x)) + a) ^ 3 ≠ 0
+- `t_4_3_1_2_119` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_125` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_126` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_127` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_13` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_135` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_136` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_137` — failed: unsolved goals | case e'_4 | a c d x : ℂ | h24 : cos (c + d * x) ≠ 0 | h31 : 40 * d * (I * a * (sin (c + d * x) / cos (c + d * x)) + a) ^ 5 ≠ 0
+- `t_4_3_1_2_14` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_143` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_144` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_145` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_15` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_153` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_154` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_155` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_16` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_161` — failed: unsolved goals | case e'_4 | a c d x : ℂ | h32 : cos (c + d * x) ≠ 0 | h39 : 63 * d * (I * a ^ 4 * (sin (c + d * x) / cos (c + d * x)) + a ^ 4) ≠ 0
+- `t_4_3_1_2_162` — failed: unsolved goals | case e'_4 | a c d x : ℂ | h32 : cos (c + d * x) ≠ 0 | h39 : 33 * d * (I * a ^ 4 * (sin (c + d * x) / cos (c + d * x)) + a ^ 4) ≠ 0
+- `t_4_3_1_2_163` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_171` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_172` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_173` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_181` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_182` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_22` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_23` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_24` — failed: unsolved goals | case e'_4 | a c d x : ℂ | h26 : cos (c + d * x) ≠ 0 | h33 : 12 * d * (-I * a * (sin (c + d * x) / cos (c + d * x)) + a) ^ 3 ≠ 0
+- `t_4_3_1_2_25` — failed: unsolved goals | case e'_4 | a c d x : ℂ | h26 : cos (c + d * x) ≠ 0 | h33 : 32 * d * (-I * a * (sin (c + d * x) / cos (c + d * x)) + a) ^ 4 ≠ 0
+- `t_4_3_1_2_30` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_31` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_32` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_33` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_40` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_41` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_42` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_46` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_47` — failed: unsolved goals | case e'_4 | a c d x : ℂ | h16 : 15 * d ≠ 0 | h30 : 5 * d ≠ 0
+- `t_4_3_1_2_48` — failed: unsolved goals | case e'_4 | a c d x : ℂ | h17 : 35 * d ≠ 0 | h34 h51 : 7 * d ≠ 0
+- `t_4_3_1_2_49` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_5` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_54` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_55` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_56` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_6` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_64` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_65` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_66` — failed: unsolved goals | case e'_4 | a c d x : ℂ | h26 : cos (c + d * x) ≠ 0 | h33 : 10 * d * (-I * a * (sin (c + d * x) / cos (c + d * x)) + a) ^ 5 ≠ 0
+- `t_4_3_1_2_67` — failed: unsolved goals | case e'_4 | a c d x : ℂ | h26 : cos (c + d * x) ≠ 0 | h33 : 24 * d * (-I * a * (sin (c + d * x) / cos (c + d * x)) + a) ^ 6 ≠ 0
+- `t_4_3_1_2_7` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_71` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_72` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_73` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_74` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_8` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_83` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_84` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_85` — failed: unsolved goals | case e'_4 | a c d x : ℂ | h26 : cos (c + d * x) ≠ 0 | h33 : 3 * d * (-I * a * (sin (c + d * x) / cos (c + d * x)) + a) ^ 6 ≠ 0
+- `t_4_3_1_2_86` — failed: unsolved goals | case e'_4 | a c d x : ℂ | h26 : cos (c + d * x) ≠ 0 | h33 : 7 * d * (-I * a * (sin (c + d * x) / cos (c + d * x)) + a) ^ 7 ≠ 0
+- `t_4_3_1_2_87` — failed: unsolved goals | case e'_4 | a c d x : ℂ | h26 : cos (c + d * x) ≠ 0 | h33 : 16 * d * (-I * a * (sin (c + d * x) / cos (c + d * x)) + a) ^ 8 ≠ 0
+- `t_4_3_1_2_88` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_93` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_94` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_95` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_2_96` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_3_0` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_3_1` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_1_3_2` — failed: unsolved goals | case e'_4 | x : ℂ | h7 : 8 ≠ 0 | h15 : cos x ≠ 0
+- `t_4_3_1_3_3` — failed: unsolved goals | case e'_4 | x : ℂ | h6 h14 : 3 ≠ 0 | h_cos : cos x ≠ 0
+- `t_4_3_10_17` — failed: unsolved goals | case e'_4 | a c d e f x : ℂ | h25 : cos (e + f * x) ≠ 0 | h31 : 8 * f ^ 4 * (I * a * (sin (e + f * x) / cos (e + f * x)) + a) ≠ 0
+- `t_4_3_10_18` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_10_19` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_10_25` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_10_30` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_1056` — failed: unsolved goals | case e'_4 | a c d e f x : ℂ | h25 : cos (e + f * x) ≠ 0 | h31 : 2 * f * (I * a * (sin (e + f * x) / cos (e + f * x)) + a) ≠ 0
+- `t_4_3_2_1_1057` — failed: unsolved goals | case e'_4 | a c d e f x : ℂ | h25 : cos (e + f * x) ≠ 0 | h32 : 4 * f * (I * a * (sin (e + f * x) / cos (e + f * x)) + a) ^ 2 ≠ 0
+- `t_4_3_2_1_1058` — failed: unsolved goals | case e'_4 | a c d e f x : ℂ | h25 : cos (e + f * x) ≠ 0 | h32 : 6 * f * (I * a * (sin (e + f * x) / cos (e + f * x)) + a) ^ 3 ≠ 0
+- `t_4_3_2_1_1063` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_1064` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_1070` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_49` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_50` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_59` — failed: unsolved goals | case e'_4 | a c d x : ℂ | h22 : cos (c + d * x) ≠ 0 | h29 : 4 * d * (I * a * (sin (c + d * x) / cos (c + d * x)) + a) ^ 2 ≠ 0
+- `t_4_3_2_1_60` — failed: unsolved goals | case e'_4 | a c d x : ℂ | h22 : cos (c + d * x) ≠ 0 | h29 : 4 * d * (I * a ^ 2 * (sin (c + d * x) / cos (c + d * x)) + a ^ 2) ≠ 0
+- `t_4_3_2_1_61` — failed: unsolved goals | case e'_4 | a c d x : ℂ | h22 : cos (c + d * x) ≠ 0 | h29 : 4 * d * (I * a ^ 2 * (sin (c + d * x) / cos (c + d * x)) + a ^ 2) ≠ 0
+- `t_4_3_2_1_68` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_69` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_70` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_71` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_76` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_77` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_78` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_79` — failed: unsolved goals | case e'_4 | a c d x : ℂ | h22 : cos (c + d * x) ≠ 0 | h29 : 16 * d * (I * a ^ 4 * (sin (c + d * x) / cos (c + d * x)) + a ^ 4) ≠ 0
+- `t_4_3_2_1_80` — failed: unsolved goals | case e'_4 | a c d x : ℂ | h22 : cos (c + d * x) ≠ 0 | h29 : 16 * d * (I * a ^ 4 * (sin (c + d * x) / cos (c + d * x)) + a ^ 4) ≠ 0
+- `t_4_3_2_1_887` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_888` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_889` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_890` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_891` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_892` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_894` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_896` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_897` — failed: unsolved goals | case e'_4 | a c e f x : ℂ | h26 : cos (e + f * x) ≠ 0 | h33 : 3 * f * (I * a * (sin (e + f * x) / cos (e + f * x)) + a) ^ 3 ≠ 0
+- `t_4_3_2_1_898` — failed: unsolved goals | case e'_4 | a c e f x : ℂ | h29 : cos (e + f * x) ≠ 0 | h37 : 3 * f * (I * a ^ 2 * (sin (e + f * x) / cos (e + f * x)) + a ^ 2) ^ 3 ≠ 0
+- `t_4_3_2_1_899` — failed: unsolved goals | case e'_4 | a c e f x : ℂ | h23 : cos (e + f * x) ≠ 0 | h33 : 5 * f ≠ 0
+- `t_4_3_2_1_901` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_903` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_906` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_907` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_908` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_910` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_912` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_913` — failed: unsolved goals | case e'_4 | a c e f x : ℂ | h21 : cos (e + f * x) ≠ 0 | h31 : 4 * f ≠ 0
+- `t_4_3_2_1_917` — failed: unsolved goals | case e'_4 | a c e f x : ℂ | h23 h50 : cos (e + f * x) ≠ 0 | h58 : 8 * f * (I * a ^ 3 * (sin (e + f * x) / cos (e + f * x)) + a ^ 3) ^ 4 ≠ 0
+- `t_4_3_2_1_918` — failed: unsolved goals | case e'_4 | a c e f x : ℂ | h20 h45 : cos (e + f * x) ≠ 0 | h52 : 10 * f * (I * a * (sin (e + f * x) / cos (e + f * x)) + a) ^ 5 ≠ 0
+- `t_4_3_2_1_922` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_923` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_924` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_925` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_928` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_929` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_930` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_931` — failed: unsolved goals | case e'_4 | a c e f x : ℂ | h12 : 8 * a ^ 2 * c ^ 2 ≠ 0 | h37 : 4 * a ^ 2 * c ^ 2 * f ≠ 0
+- `t_4_3_2_1_932` — failed: unsolved goals | case e'_4 | a c e f x : ℂ | h12 : 16 * a ^ 3 * c ^ 2 ≠ 0 | h37 : 6 * a ^ 3 * c ^ 2 * f ≠ 0
+- `t_4_3_2_1_936` — failed: maximum number of errors (100; from option `maxErrors`) reached, exiting
+- `t_4_3_2_1_937` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_938` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_939` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_940` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_941` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_944` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_945` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_946` — failed: unsolved goals | case e'_4 | a c e f x : ℂ | h29 : cos (e + f * x) ≠ 0 | h37 : 3 * f * (-I * c ^ 2 * (sin (e + f * x) / cos (e + f * x)) + c ^ 2) ^ 3 ≠ 0
+- `t_4_3_2_1_947` — failed: unsolved goals | case e'_4 | a c e f x : ℂ | h25 : cos (e + f * x) ≠ 0 | h32 : 4 * f * (-I * c * (sin (e + f * x) / cos (e + f * x)) + c) ^ 4 ≠ 0
+- `t_4_3_2_1_948` — failed: unsolved goals | case e'_4 | a c e f x : ℂ | h24 : cos (e + f * x) ≠ 0 | h31 : 32 * a * f * (I * c ^ 4 * (sin (e + f * x) / cos (e + f * x)) + c ^ 4) ≠ 0
+- `t_4_3_2_1_949` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_2_1_950` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_38` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_45` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_46` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_52` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_53` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_54` — failed: unsolved goals | case e'_4 | A B a c d x : ℂ | h25 : cos (c + d * x) ≠ 0 | h32 : 6 * d * (I * a * (sin (c + d * x) / cos (c + d * x)) + a) ^ 3 ≠ 0
+- `t_4_3_3_1_59` — failed: unsolved goals | case e'_4 | A B a c d x : ℂ | h19 h41 : cos (c + d * x) ≠ 0 | h48 : 8 * d * (I * a * (sin (c + d * x) / cos (c + d * x)) + a) ^ 4 ≠ 0
+- `t_4_3_3_1_60` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_61` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_62` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_665` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_666` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_667` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_668` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_671` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_672` — failed: unsolved goals | case e'_4 | A B a c e f x : ℂ | h24 : cos (e + f * x) ≠ 0 | h30 : 2 * c ^ 3 * f * (sin (e + f * x) / cos (e + f * x) + I) ^ 2 ≠ 0
+- `t_4_3_3_1_673` — failed: unsolved goals | case e'_4 | A B a c e f x : ℂ | h26 : cos (e + f * x) ≠ 0 | h32 : 3 * c ^ 4 * f * (sin (e + f * x) / cos (e + f * x) + I) ^ 3 ≠ 0
+- `t_4_3_3_1_674` — failed: unsolved goals | case e'_4 | A B a c e f x : ℂ | h23 : cos (e + f * x) ≠ 0 | h29 : 4 * c ^ 5 * f * (sin (e + f * x) / cos (e + f * x) + I) ^ 4 ≠ 0
+- `t_4_3_3_1_676` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_677` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_678` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_680` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_684` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_685` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_686` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_687` — failed: unsolved goals | case e'_4 | A B a c e f x : ℂ | h25 : cos (e + f * x) ≠ 0 | h31 : 4 * c ^ 6 * f * (sin (e + f * x) / cos (e + f * x) + I) ^ 4 ≠ 0
+- `t_4_3_3_1_689` — failed: unsolved goals | case e'_4 | A B a c e f x : ℂ | h24 : cos (e + f * x) ≠ 0 | h34 : 9 * f ≠ 0
+- `t_4_3_3_1_690` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_691` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_693` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_694` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_699` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_700` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_701` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_702` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_703` — failed: unsolved goals | case e'_4 | A B a c e f x : ℂ | h26 : cos (e + f * x) ≠ 0 | h32 : 5 * c ^ 8 * f * (sin (e + f * x) / cos (e + f * x) + I) ^ 5 ≠ 0
+- `t_4_3_3_1_709` — failed: unsolved goals | case e'_4 | A B a e f x : ℂ | h25 : cos (e + f * x) ≠ 0 | h31 : 2 * f * (I * a * (sin (e + f * x) / cos (e + f * x)) + a) ≠ 0
+- `t_4_3_3_1_710` — failed: unsolved goals | case e'_4 | A B a c e f x : ℂ | h10 : 2 * a * c ≠ 0 | h26 : cos (e + f * x) ≠ 0
+- `t_4_3_3_1_711` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_712` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_713` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_719` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_720` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_721` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_722` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_723` — failed: unsolved goals | case e'_4 | A B a c e f x : ℂ | h26 : cos (e + f * x) ≠ 0 | h31 : 16 * a ^ 2 * c ^ 3 * f * (sin (e + f * x) / cos (e + f * x) + I) ≠ 0
+- `t_4_3_3_1_724` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_725` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_730` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_731` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_732` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_733` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_734` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_735` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_736` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_737` — failed: unsolved goals | case e'_4 | A B a c e f x : ℂ | h28 : cos (e + f * x) ≠ 0 | h34 : 64 * a ^ 3 * c ^ 5 * f * (sin (e + f * x) / cos (e + f * x) + I) ^ 2 ≠ 0
+- `t_4_3_3_1_738` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_3_3_1_853` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_4_1_2_0` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_4_1_2_1` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_4_1_2_2` — failed: unsolved goals | case e'_4 | x : ℂ | h8 : 8 ≠ 0 | h16 : sin x ≠ 0
+- `t_4_4_1_2_3` — failed: unsolved goals | case e'_4 | x : ℂ | h9 : 3 ≠ 0 | h20 : sin x ≠ 0
+- `t_4_4_1_3_0` — failed: unsolved goals | case e'_4 | x : ℂ | h7 : 16 ≠ 0 | h17 : sin x ≠ 0
+- `t_4_4_1_3_1` — failed: unsolved goals | case e'_4 | x : ℂ | h8 : 5 ≠ 0 | h16 : 3 ≠ 0
+- `t_4_4_1_3_2` — failed: unsolved goals | case e'_4 | x : ℂ | h7 : 8 ≠ 0 | h15 : sin x ≠ 0
+- `t_4_4_1_3_3` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_4_10_15` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_4_10_16` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_4_10_17` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_4_10_23` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_4_10_28` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_7_2_161` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_7_2_172` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `t_4_7_2_176` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
