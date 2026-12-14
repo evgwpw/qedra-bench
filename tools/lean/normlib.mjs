@@ -1,4 +1,4 @@
-// LEAN.NORM — библиотека закрывателя одной теоремы (карточка docs/tasks/lean-2026-11-29-norm.md).
+// LEAN.NORM — библиотека закрывателя одной теоремы.
 // Вход — текст сертификата из генератора (шапка + theorem), выход — закрытый текст или статус.
 // Используется norm.mjs (стенд 8+8) и pilot.mjs (второй проход в пилоте).
 //
@@ -373,7 +373,7 @@ export function closeTheorem({ id, src, genDir, lisp, lean, debug = false }) {
 export function makeLean({ root, leanBin }) {
   const leanRoot = join(root, 'qedra-lean');
   const win = process.platform === 'win32';
-  const bin = leanBin || process.env.LEAN_BIN || (win ? 'E:\\GD\\lean-4.34.0-rc2-windows\\bin' : '');
+  const bin = leanBin || process.env.LEAN_BIN || (win ? 'E:\\GD\\lean-4.36.0-windows\\bin' : '');
   const parts = [leanRoot, join(leanRoot, '.lake', 'build', 'lib', 'lean')];
   const pk = join(leanRoot, '.lake', 'packages');
   try {
