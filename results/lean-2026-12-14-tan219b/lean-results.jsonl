@@ -1,0 +1,10 @@
+{"id":"t_4_3_3_1_672","status":"failed","ms":null,"file":"lean/batch/class-i-tan-17.lean","log":"unsolved goals | case e'_4 | A B a c e f x : ℂ | h24 : cos (e + f * x) ≠ 0 | h30 : 2 * c ^ 3 * f * (sin (e + f * x) / cos (e + f * x) + I) ^ 2 ≠ 0"}
+{"id":"t_4_3_3_1_673","status":"failed","ms":null,"file":"lean/batch/class-i-tan-17.lean","log":"unsolved goals | case e'_4 | A B a c e f x : ℂ | h26 : cos (e + f * x) ≠ 0 | h32 : 3 * c ^ 4 * f * (sin (e + f * x) / cos (e + f * x) + I) ^ 3 ≠ 0"}
+{"id":"t_4_3_3_1_674","status":"failed","ms":null,"file":"lean/batch/class-i-tan-17.lean","log":"unsolved goals | case e'_4 | A B a c e f x : ℂ | h23 : cos (e + f * x) ≠ 0 | h29 : 4 * c ^ 5 * f * (sin (e + f * x) / cos (e + f * x) + I) ^ 4 ≠ 0"}
+{"id":"t_4_3_3_1_676","status":"unknown","ms":null,"file":"lean/batch/class-i-tan-17.lean","log":"нет вывода #print axioms (таймаут или теорема не объявлена)"}
+{"id":"t_4_3_3_1_677","status":"unknown","ms":null,"file":"lean/batch/class-i-tan-17.lean","log":"нет вывода #print axioms (таймаут или теорема не объявлена)"}
+{"id":"t_4_3_3_1_678","status":"unknown","ms":null,"file":"lean/batch/class-i-tan-17.lean","log":"нет вывода #print axioms (таймаут или теорема не объявлена)"}
+{"id":"t_4_3_3_1_680","status":"unknown","ms":null,"file":"lean/batch/class-i-tan-17.lean","log":"нет вывода #print axioms (таймаут или теорема не объявлена)"}
+{"id":"t_4_3_3_1_684","status":"unknown","ms":null,"file":"lean/batch/class-i-tan-17.lean","log":"нет вывода #print axioms (таймаут или теорема не объявлена)"}
+{"id":"t_4_3_3_1_685","status":"unknown","ms":null,"file":"lean/batch/class-i-tan-17.lean","log":"нет вывода #print axioms (таймаут или теорема не объявлена)"}
+{"id":"t_4_3_3_1_686","status":"unknown","ms":null,"file":"lean/batch/class-i-tan-17.lean","log":"нет вывода #print axioms (таймаут или теорема не объявлена)"}
