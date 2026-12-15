@@ -23,17 +23,29 @@ const FUNCS = new Set(['sin', 'cos', 'tan', 'cot', 'sec', 'csc', 'asin', 'acos',
   'root_of', 'rootsum', 'piecewise']);
 
 export function paramsOf(text, variable) {
-  const ids = text.match(/[A-Za-z_][A-Za-z_0-9]*/g) || [];
   const out = new Set();
-  for (let k = 0; k < ids.length; k += 1) {
-    const name = ids[k];
+  const re = /[A-Za-z_][A-Za-z_0-9]*/g;
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    const name = m[0];
     if (name === variable || name === 'pi' || name === 'e' || name === 'inf' || name === '%i') continue;
     if (FUNCS.has(name)) continue;
-    // имя непосредственно перед '(' — функция, а не параметр
-    const rest = text.slice(text.indexOf(name, 0));
+    // имя непосредственно перед '(' — функция (polylog, lambert_w, psi, абстрактная F …), а не параметр:
+    // иначе подстановка значения параметра ломала голову вызова
+    if (/^\s*\(/.test(text.slice(m.index + name.length))) continue;
     out.add(name);
   }
   return [...out].filter((n) => !FUNCS.has(n) && n !== variable);
+}
+
+// Параметры-порядки полилогарифма (polylog(k, …)): значения целые ≥ 3 — polylog-num считает только целый порядок,
+// а производная даёт порядки k − 1 и k + 1.
+export function intParamsOf(text, params) {
+  const out = [];
+  const re = /(?:polylog\(\s*|\(polylog\s+)([A-Za-z_][A-Za-z_0-9]*)(?=\s*,|\s)/g;
+  let m;
+  while ((m = re.exec(text)) !== null) if (params.includes(m[1]) && !out.includes(m[1])) out.push(m[1]);
+  return out;
 }
 
 // Значения параметров в одном наборе все различны: иначе совпадение (c = a, d = b) обнуляет слагаемые вроде
@@ -44,27 +56,58 @@ const IRRATIONAL = [1.4142135623730951, 0.7853981633974483, 0.9060939428196813, 
   1.2599210498948732, 0.6931471805599453, 1.1447298858494002, 0.5772156649015329, 1.6180339887498949, 0.3010299956639812];
 function irrationalValue(k) { return IRRATIONAL[k % IRRATIONAL.length] + 0.0173 * Math.floor(k / IRRATIONAL.length); }
 
-function paramSets(params) {
+// ints — параметры-порядки polylog: во всех наборах целые 3, 5, … (сдвиг на номер набора)
+function intValue(setNo, i) { return 3 + setNo + 2 * i; }
+
+function paramSets(params, ints = []) {
   const sets = [];
   for (const sgn of [1, -1]) {
     const obj = {};
     params.forEach((p, k) => {
       const base = baseValue(k);
-      obj[p] = sgn > 0 ? base : -base;
+      obj[p] = ints.includes(p) ? intValue(sets.length, ints.indexOf(p)) : (sgn > 0 ? base : -base);
     });
     sets.push(obj);
   }
   const irr = {};
-  params.forEach((p, k) => { irr[p] = irrationalValue(k); });
+  params.forEach((p, k) => { irr[p] = ints.includes(p) ? intValue(2, ints.indexOf(p)) : irrationalValue(k); });
   sets.push(irr);
   return sets;
 }
 
 // Четвёртый набор — параметры чередующихся знаков (a > 0, b < 0, …): аргумент гипергеометрических функций
 // 1 + (b/a)·x² попадает в область z < 1, где eval-num их считает. Берётся только во втором проходе.
-function altSet(params) {
+function altSet(params, ints = []) {
   const obj = {};
-  params.forEach((p, k) => { obj[p] = (k % 2 ? -1 : 1) * baseValue(k); });
+  params.forEach((p, k) => { obj[p] = ints.includes(p) ? intValue(3, ints.indexOf(p)) : (k % 2 ? -1 : 1) * baseValue(k); });
+  return obj;
+}
+
+// Случайные наборы третьего прохода (детерминированные: зерно — имена параметров и номер). Значения — сотые, по модулю
+// 0,3…3,0, знак случайный, попарно различаются не меньше чем на 0,25 по модулю (близкие значения дают сокращение
+// слагаемых — шум double — как у иррационального набора a ≈ b), не целые и не полуцелые (иначе вырождаются показатели).
+// Нужны там, где стандартные наборы не попадают в область вычислимости ответа (F₁ Аппеля при |y| ≥ 1, ветви радикалов
+// при единственном знаке параметров): тождество dF = f в ≥ 7 вещественных точках любого набора доказывает его так же.
+function lcg(seed) { let s = seed >>> 0; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; }
+function seedOf(params, no) { let h = 2166136261 >>> 0; for (const ch of params.join(',') + '#' + no) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; }
+function randomSet(params, ints, no) {
+  const rnd = lcg(seedOf(params, no));
+  const free = params.filter((p) => !ints.includes(p));
+  if (free.length > 10) return null;
+  // модули — ячейки сетки с шагом 0,27 (≥ 0,25 между соседними с учётом сдвига ±0,01), перемешанные; сдвиг уводит
+  // значение от целых и полуцелых (шаг 0,31: соседние отличаются не меньше чем на 0,22)
+  const slots = Array.from({ length: 10 }, (_, k) => k);
+  for (let k = slots.length - 1; k > 0; k -= 1) { const r = Math.floor(rnd() * (k + 1)); [slots[k], slots[r]] = [slots[r], slots[k]]; }
+  const obj = {};
+  let at = 0;
+  params.forEach((p) => {
+    if (ints.includes(p)) { obj[p] = intValue(no % 3, ints.indexOf(p)); return; }
+    let mag = Math.round((0.37 + 0.31 * slots[at] + 0.01 * Math.floor(rnd() * 3)) * 100) / 100;
+    at += 1;
+    const dist = Math.abs(mag * 2 - Math.round(mag * 2));
+    if (dist < 0.1) mag = Math.round((mag + 0.07) * 100) / 100;
+    obj[p] = (rnd() < 0.5 ? -1 : 1) * mag;
+  });
   return obj;
 }
 
@@ -75,6 +118,27 @@ function derivCode(variable, F) {
     + `(fx (diff (caddr e) (cadr e)))) (else (map fx e)))))) (fx (diff '${variable} '${F})))`;
   return /polylog/.test(F) ? fx : `(diff '${variable} '${F})`;
 }
+
+// Комплексные atan2 и Π: eval-num с комплексными аргументами возвращает форму (ответы главы 6: E(i·x/2 − atan2(−i·b, a)/2, k),
+// Π с комплексной амплитудой). Подставляем число, посчитанное на Lisp (elliptic-atan2-num / elliptic-pi-num, как в
+// lib/integrate/check.lisp), до eval-num. Вещественные узлы не трогаются — их считает встроенная ветвь. Только вычисление
+// значений: производная по-прежнему берётся системой (diff), так что ошибка ответа не прячется.
+const PREP_BINDINGS = `(oc-cx (lambda (v) (cond ((number? v) (cons (* 1.0 v) 0.0)) `
+  + `((and (pair? v) (equal? (car v) '*) (= (length v) 3) (equal? (caddr v) '%i) (number? (cadr v))) (cons 0.0 (* 1.0 (cadr v)))) `
+  + `((and (pair? v) (equal? (car v) '+) (= (length v) 3) (number? (cadr v))) `
+  + `(let ((q (oc-cx (caddr v)))) (and q (cons (+ (cadr v) (car q)) (cdr q))))) (else #f)))) `
+  + `(oc-prep (lambda (e) (cond ((not (pair? e)) e) `
+  + `((and (equal? (car e) 'atan2) (= (length e) 3)) `
+  + `(let* ((y (oc-prep (cadr e))) (z (oc-prep (caddr e))) (yc (oc-cx (try (eval-num y) (lambda (er) #f)))) (zc (oc-cx (try (eval-num z) (lambda (er) #f))))) `
+  + `(if (and yc zc (or (not (= (cdr yc) 0.0)) (not (= (cdr zc) 0.0)))) `
+  + `(let ((v (try (elliptic-atan2-num yc zc) (lambda (er) #f)))) (if v (elliptic-num-expr v) (list 'atan2 y z))) (list 'atan2 y z)))) `
+  + `((and (equal? (car e) 'elliptic-pi) (= (length e) 4)) `
+  + `(let* ((n (oc-prep (cadr e))) (ph (oc-prep (caddr e))) (k (oc-prep (nth e 3))) `
+  + `(nc (oc-cx (try (eval-num n) (lambda (er) #f)))) (pc (oc-cx (try (eval-num ph) (lambda (er) #f)))) (kc (oc-cx (try (eval-num k) (lambda (er) #f))))) `
+  + `(if (and nc pc kc (or (not (= (cdr nc) 0.0)) (not (= (cdr pc) 0.0)) (not (= (cdr kc) 0.0)))) `
+  + `(let ((v (try (elliptic-pi-num nc pc kc) (lambda (er) #f)))) (if v (elliptic-num-expr v) (list 'elliptic-pi n ph k))) (list 'elliptic-pi n ph k)))) `
+  + `(else (cons (car e) (map oc-prep (cdr e)))))))`;
+const withPrep = (body) => `(letrec (${PREP_BINDINGS}) ${body})`;
 
 function valueText(v) {
   if (Array.isArray(v)) return `(+ ${v[0]} (* ${v[1]} %i))`;
@@ -123,7 +187,10 @@ const STRONG_SURE = 20;
 const NOISE_MAX = 1e-5;
 const SOFT_NOISE = 1e-4;
 const NOISE_EXACT = 3;
-const EXACT_BUDGET = 40;
+// Число точных/разностных проверок жёстких точек за один суд: до 150 вызовов, но не дольше EXACT_MS (раньше — 40 вызовов:
+// у рациональных ответов 1/((a+bx)(c+dx)…) проверка занимает 25 мс, и остальные ≈ 100 шумовых точек оставались неразрешёнными).
+const EXACT_BUDGET = 150;
+const EXACT_MS = 25000;
 const FDWRONG_NEEDED = 3;
 const FDWRONG_MAX_STRONG = 3;
 
@@ -132,6 +199,7 @@ function isImagSmall(c, av) { return Math.abs(c[1]) <= 1e-12 * Math.max(1, av); 
 async function judge(sets, exactFn) {
   let noiseConfirmed = 0;
   let exactCalls = 0;
+  const exactT0 = Date.now();
   let wrong = null;
   let unresolved = null;
   const tally = [];
@@ -180,7 +248,7 @@ async function judge(sets, exactFn) {
       // жёсткое расхождение: вещественные f, dF, F
       if (err <= NOISE_MAX && noiseConfirmed >= NOISE_EXACT) { t.match += 1; t.realMatch += 1; if (isStrong(av, absErr)) { t.strong += 1; side(row[0]); if (av <= LOW_MAX) t.low += 1; } continue; }
       let ex = 'unknown';
-      if (exactCalls < EXACT_BUDGET) {
+      if (exactCalls < EXACT_BUDGET && Date.now() - exactT0 < EXACT_MS) {
         exactCalls += 1;
         ex = await exactFn(row[0], set.values, dv);
       }
@@ -290,10 +358,11 @@ async function sampleSet(lisp, f, F, variable, params, values, pts, timeoutMs) {
     .concat(params.map((p) => `(list '${p} ${numLit(values[p], exact)})`)).join(' ');
   // eval-num не считает polylog и lambert_w (их значения — в модуле polylog, polylog-evalf: вещественные аргументы);
   // для остальных выражений вычисление прежнее
-  const ev = /polylog|lambert_w/.test(f + F) ? 'num*' : 'eval-num';
-  const code = `(let ((D ${derivCode(variable, F)}) (num* (lambda (e) (or (polylog-evalf e) (eval-num e))))) `
+  const ev = /polylog|lambert_w/.test(f + F) ? 'num*' : 'ev1';
+  const code = withPrep(`(let ((D ${derivCode(variable, F)}) (ev1 (lambda (e) (eval-num (oc-prep e)))) `
+    + `(num* (lambda (e) (let ((q (oc-prep e))) (or (polylog-evalf q) (eval-num q)))))) `
     + `(map (lambda (p) (list p (${ev} (subst (list ${ruleLits}) '${f})) `
-    + `(${ev} (subst (list ${ruleLits}) D)) (${ev} (subst (list ${ruleLits}) '${F})))) '(${pointLits})))`;
+    + `(${ev} (subst (list ${ruleLits}) D)) (${ev} (subst (list ${ruleLits}) '${F})))) '(${pointLits})))`);
   const res = await lisp.ask(code, Math.max(timeoutMs, 15000));
   if (!res.ans || typeof res.ans.result !== 'string') return [];
   let rows;
@@ -312,7 +381,13 @@ export async function checkIndefinite(lisp, fText, F, variable, timeoutMs) {
   }
   const f = fRes.ans.result;
   const params = paramsOf(fText, variable);
-  const sets = paramSets(params).map((values) => ({ values, rows: [] }));
+  if (ABSTRACT_CALL.test(f) || ABSTRACT_CALL.test(F)) return checkAbstract(lisp, f, F, variable, params, timeoutMs);
+  return checkCore(lisp, f, F, variable, params, timeoutMs);
+}
+
+async function checkCore(lisp, f, F, variable, params, timeoutMs) {
+  const ints = intParamsOf(f + ' ' + F, params);
+  const sets = paramSets(params, ints).map((values) => ({ values, rows: [] }));
   // Ответ с суммой по корням: точная проверка рационалями (simplify) на root-sum не решается, а производная root-sum
   // в eval-num иногда вычисляется неточно (0 или отклонение 1e-3 у верного ответа). Независимая сверка — центральная
   // разность самого F (значения F в x±h), без дифференцирования root-sum.
@@ -329,9 +404,10 @@ export async function checkIndefinite(lisp, fText, F, variable, timeoutMs) {
       return (await fdConfirmsDiff(lisp, F, f, variable, x, values, params, timeoutMs, dv)) ? 'fdwrong' : ex;
     };
   let verdict = null;
+  let lastJ = null;
   for (const pass of [0, 1]) {
     const base = [...REAL_POINTS, ...COMPLEX_POINTS];
-    if (pass === 1 && params.length > 0) sets.push({ values: altSet(params), rows: [], fresh: true });
+    if (pass === 1 && params.length > 0) sets.push({ values: altSet(params, ints), rows: [], fresh: true });
     for (const set of sets) {
       const pts = pass === 0 ? base : (set.fresh ? base.concat(EXTRA_POINTS) : EXTRA_POINTS);
       set.fresh = false;
@@ -348,6 +424,17 @@ export async function checkIndefinite(lisp, fText, F, variable, timeoutMs) {
       break;
     }
     verdict = { verdict: 'UNVERIFIED', detail: d };
+    lastJ = j;
+  }
+  // Третий проход (STAND.UNVERIFIED): тождество не подтвердилось, потому что стандартные наборы параметров не попали в
+  // область вычислимости ответа («меньше 7 различающих точек») или один из них шумит из-за близких значений параметров
+  // («расхождение в double»). Берутся случайные хорошо разделённые наборы; наборы с одним лишь шумом (ни одной жёсткой
+  // точки) отбрасываются, жёсткие расхождения остаются в суде. Критерий принятия — прежний decide().
+  if (verdict && verdict.verdict === 'UNVERIFIED' && params.length > 0 && /^(меньше 7|расхождение)/.test(verdict.detail.reason || '')) {
+    const adapt = await adaptivePass(lisp, f, F, variable, params, ints, sets, lastJ, exactFn, timeoutMs);
+    if (adapt.wrong) return { verdict: 'WRONG', detail: { ...adapt.wrong, f: adapt.wrong.f, points: 0, exact: true } };
+    if (adapt.ok) return { verdict: 'OK', detail: { how: 'adaptive-sets', ...adapt.ok } };
+    verdict.detail.adaptive = adapt.note;
   }
   // Значения двойной точности переполняются во всех точках (exp(exp(16)), exp(x⁸·e³²), exp((2e²⁵/x)²) …): число
   // доказывается точно — D − f тождественно 0 при подстановке рациональной точки (simplify, а при остатке — expand).
@@ -362,7 +449,7 @@ export async function checkIndefinite(lisp, fText, F, variable, timeoutMs) {
   // переполнении промежуточных величин). Независимая сверка без diff: центральная разность самого F в 12 точках;
   // принимается при ≥ 8 «zero» (F′ = f до 1e-6) и ни одном «nonzero». Подделка с возмущением 1e-3 даёт «nonzero».
   if (verdict && verdict.verdict === 'UNVERIFIED' && /^расхождение/.test(verdict.detail.reason || '')) {
-    const values = paramSets(params)[0];
+    const values = paramSets(params, ints)[0];
     let zeros = 0;
     let nonzero = 0;
     for (const x of FD_X) {
@@ -376,8 +463,97 @@ export async function checkIndefinite(lisp, fText, F, variable, timeoutMs) {
   return verdict;
 }
 
+const ADAPT_SETS = 8;
+const ADAPT_KEEP = 3;
+const ADAPT_F_MAX = 1e8;
+const isRealNum = (v) => { const c = toComplex(v); return !!c && Math.abs(c[1]) <= 1e-12 * Math.max(1, Math.abs(c[0])); };
+
+// Третий проход. Наборы выбираются ТОЛЬКО по вычислимости f и dF и по размеру самой f, но не по тому, сошлась ли
+// производная ответа: отбор «чистых» наборов пропускал бы подделку там, где её слагаемое не видно (коэффициент при log
+// мал на этом наборе). Поэтому все выбранные случайные наборы идут в суд и каждый обязан быть чистым; наборы стандартного
+// прохода остаются в суде (их жёсткие точки — вето), кроме плохо обусловленных — значения параметров ближе 0,25 по модулю
+// (иррациональный набор a = 0,906, b = 0,866: коэффициенты ответа ~ 1/(a − b)⁵, сокращение слагаемых 1e-6…1e9 — это шум
+// обусловленности, не ошибка ответа; подделка не зависит от того, близки ли параметры).
+// → { wrong } | { ok: {...} } | { note }
+async function adaptivePass(lisp, f, F, variable, params, ints, sets, j, exactFn, timeoutMs) {
+  const separated = (values) => { const m = params.filter((p) => !ints.includes(p)).map((p) => Math.abs(values[p])); return m.every((u, i) => m.every((w, k) => k <= i || Math.abs(u - w) >= 0.25)); };
+  const kept = sets.filter((s) => separated(s.values));
+  const base = [...REAL_POINTS, ...COMPLEX_POINTS];
+  const chosen = [];
+  for (let no = 0; no < ADAPT_SETS && chosen.length < ADAPT_KEEP; no += 1) {
+    const values = randomSet(params, ints, no);
+    if (!values) continue;
+    const rows = await sampleSet(lisp, f, F, variable, params, values, base, timeoutMs);
+    // вычислимо: ≥ 1 вещественная точка с числом для f (|f| ≤ ADAPT_F_MAX: при огромных f double теряет все разряды) и dF
+    // (аргументы F₁ Аппеля лежат в круге сходимости лишь на узкой части оси; дальше судит decide: ≥ 7 сильных совпадений)
+    const ev = rows.filter((r) => typeof r[0] === 'number' && isRealNum(r[1]) && toComplex(r[2]));
+    const fmax = ev.reduce((m, r) => Math.max(m, Math.abs(toComplex(r[1])[0])), 0);
+    if (ev.length < 1 || fmax > ADAPT_F_MAX) continue;
+    chosen.push({ values, rows: rows.concat(await sampleSet(lisp, f, F, variable, params, values, EXTRA_POINTS, timeoutMs)) });
+  }
+  if (chosen.length === 0) return { note: 'ни один случайный набор не вычислился' };
+  const all = kept.concat(chosen);
+  const j2 = await judge(all, exactFn);
+  if (process.env.ORACLE_DEBUG) {
+    console.error('adaptive: старые наборы', sets.length, 'оставлено', kept.length, 'случайных', chosen.length);
+    j2.tally.forEach((t, i) => console.error(' набор', i, JSON.stringify(all[i].values), 'match', t.match, 'strong', t.strong, 'low', t.low, 'noise', t.noise, 'hard', t.hard, 'tol', t.tolerated, 'tc/ti/tb/tm', t.tc, t.ti, t.tb, t.tm));
+    console.error(' wrong', !!j2.wrong, 'unresolved', j2.unresolved && JSON.stringify(j2.unresolved).slice(0, 200));
+  }
+  if (j2.wrong) return { wrong: j2.wrong };
+  const d = decide(j2);
+  if (d.ok) return { ok: { points: d.points, strong: d.strong, tolerated: d.tolerated, noise: d.noise, random_sets: chosen.length, dropped_unseparated: sets.length - kept.length } };
+  return { note: d.reason };
+}
+
+// ---------- абстрактная функция F / F0 ----------
+// Вход содержит F(u), F0(x), F(c, d, cot(a + b*x), r, s) — неинтерпретируемую функцию. Замкнутый ответ (без невзятого
+// интеграла от F) верен, только если тождество F′ = f выполнено для ЛЮБОЙ F; проверяется подстановкой нескольких
+// конкретных функций от всех аргументов вызова: каждая подстановка судится тем же оракулом (checkCore), принимает —
+// только согласие всех, один WRONG — WRONG. Невзятый интеграл от F приходит сюда не может (отсечён раньше как partial).
+const ABSTRACT_CALL = /\(F0?[\s)]/;
+function parseTok(text) {
+  const toks = String(text).match(/\(|\)|[^\s()]+/g) || [];
+  let i = 0;
+  function expr() {
+    const t = toks[i]; i += 1;
+    if (t === '(') { const a = []; while (i < toks.length && toks[i] !== ')') a.push(expr()); i += 1; return a; }
+    return t;
+  }
+  return expr();
+}
+function showTok(e) { return Array.isArray(e) ? '(' + e.map(showTok).join(' ') + ')' : e; }
+const ABSTRACT_TEMPLATES = [
+  ['exp', (s) => ['exp', ['*', '1/3', s]]],
+  ['sin', (s) => ['sin', s]],
+  ['rational', (s) => ['/', '1', ['+', '2', ['^', s, '2']]]],
+];
+function weightedSum(args) { return args.length === 1 ? args[0] : ['+', ...args.map((a, k) => (k === 0 ? a : ['*', String(k + 1), a]))]; }
+function substAbstract(e, make) {
+  if (!Array.isArray(e)) return e;
+  if ((e[0] === 'F' || e[0] === 'F0') && e.length >= 2) return make(weightedSum(e.slice(1).map((u) => substAbstract(u, make))));
+  return e.map((u) => substAbstract(u, make));
+}
+async function checkAbstract(lisp, f, F, variable, params, timeoutMs) {
+  const fe = parseTok(f);
+  const Fe = parseTok(F);
+  const parts = [];
+  // узел (diff u x) от подставленной функции — производная считается системой (после подстановки F′ известна)
+  const resolve = async (text) => {
+    if (!/\(diff /.test(text)) return text;
+    const r = await lisp.ask(`(letrec ((fx (lambda (e) (cond ((not (pair? e)) e) ((and (equal? (car e) 'diff) (= (length e) 3)) (fx (diff (caddr e) (cadr e)))) (else (map fx e)))))) (fx '${text}))`, Math.max(timeoutMs, 15000));
+    return r.ans && typeof r.ans.result === 'string' ? r.ans.result : text;
+  };
+  for (const [name, make] of ABSTRACT_TEMPLATES) {
+    const v = await checkCore(lisp, await resolve(showTok(substAbstract(fe, make))), await resolve(showTok(substAbstract(Fe, make))), variable, params, timeoutMs);
+    if (v.verdict === 'WRONG') return { verdict: 'WRONG', detail: { ...v.detail, abstract: name } };
+    parts.push([name, v.verdict]);
+  }
+  if (parts.every(([, v]) => v === 'OK')) return { verdict: 'OK', detail: { how: 'abstract-substitution', functions: parts.map(([n]) => n) } };
+  return { verdict: 'UNVERIFIED', detail: { reason: 'абстрактная функция: подстановка подтвердила не все функции', parts } };
+}
+
 const FD_MAX = 100;
-const FD_X = [0.31, 0.77, 1.23, 1.7, 1.91, 2.9, 0.41, 2.67, 3.7, 5.5, 9.1, 0.07];
+const FD_X =[0.31, 0.77, 1.23, 1.7, 1.91, 2.9, 0.41, 2.67, 3.7, 5.5, 9.1, 0.07];
 
 const EXACT_POINTS_NEEDED = 5;
 const EXACT_X = [0.77, 1.23, 1.91, 0.41, 2.67, 3.7, 0.07, 1.57];
@@ -450,9 +626,9 @@ async function fdDiff(lisp, F, f, variable, xVal, values, params, timeoutMs, min
     xPlus = `${X + H}/${sc}`;
     xMinus = `${X - H}/${sc}`;
   }
-  const code = `(let ((num* (lambda (e) (or (polylog-evalf e) (eval-num e))))) `
+  const code = withPrep(`(let ((num* (lambda (e) (let ((q (oc-prep e))) (or (polylog-evalf q) (eval-num q)))))) `
     + `(list (num* (subst ${rules(numLit(xVal, exact))} '${f})) (num* (subst ${rules(xPlus)} '${F})) `
-    + `(num* (subst ${rules(xMinus)} '${F}))))`;
+    + `(num* (subst ${rules(xMinus)} '${F}))))`);
   const res = await lisp.ask(code, Math.max(timeoutMs, 30000));
   if (!res.ans || typeof res.ans.result !== 'string') return 'unknown';
   let rows;
@@ -480,9 +656,9 @@ async function fdConfirmsDiff(lisp, F, f, variable, xVal, values, params, timeou
   if (typeof xVal !== 'number' || !dv || Math.abs(dv[1]) > 1e-12 * Math.max(1, Math.abs(dv[0]))) return false;
   const h = 1e-4;
   const rules = (xv) => `(list ${[`(list '${variable} ${xv})`].concat(params.map((p) => `(list '${p} ${values[p]})`)).join(' ')})`;
-  const code = `(let ((num* (lambda (e) (or (polylog-evalf e) (eval-num e))))) `
+  const code = withPrep(`(let ((num* (lambda (e) (let ((q (oc-prep e))) (or (polylog-evalf q) (eval-num q)))))) `
     + `(list (num* (subst ${rules(xVal)} '${f})) (num* (subst ${rules(xVal + h)} '${F})) `
-    + `(num* (subst ${rules(xVal - h)} '${F}))))`;
+    + `(num* (subst ${rules(xVal - h)} '${F}))))`);
   const res = await lisp.ask(code, Math.max(timeoutMs, 30000));
   if (!res.ans || typeof res.ans.result !== 'string') return false;
   let rows;
@@ -497,7 +673,7 @@ async function fdConfirmsDiff(lisp, F, f, variable, xVal, values, params, timeou
   return Math.abs(fd - dv[0]) / sc <= 1e-5 && Math.abs(fd - fv[0]) / sc >= 1e-3;
 }
 
-export { judge, decide, sampleSet, paramSets, altSet, exactDiff, fdDiff, toComplex, REAL_POINTS, COMPLEX_POINTS, EXTRA_POINTS };
+export { randomSet, judge, decide, sampleSet, paramSets, altSet, exactDiff, fdDiff, toComplex, REAL_POINTS, COMPLEX_POINTS, EXTRA_POINTS };
 
 function toComplex(v) {
   if (typeof v === 'number') return [v, 0];

@@ -1,4 +1,4 @@
-// Перевод записи корпуса (синтаксис SymPy) во входной язык.
+// Перевод записи корпуса (синтаксис выражений Python) во входной язык.
 const NAME_MAP = {
   ln: 'log', Abs: 'abs', Max: 'max', Min: 'min',
   elliptic_f: 'EllipticF', elliptic_e: 'EllipticE', elliptic_pi: 'EllipticPi',
@@ -20,6 +20,7 @@ const UNSUPPORTED = new Set([
   'RootSum', 'Lambda', 'Sum', 'Integral', 'Limit', 'Product',
   'zoo', 'nan', 'GoldenRatio', 'EulerGamma', 'Catalan',
 ]);
+const ABSTRACT = /^F0?$/;
 const IDENT = /[A-Za-z_][A-Za-z_0-9]*/y;
 
 // Вызовы, переводимые построением текста из уже переведённых аргументов (parts) и исходных (raw); null — отказ.
@@ -28,7 +29,7 @@ const SPECIAL = {
   log: (p) => (p.length === 1 ? `log(${p[0]})` : p.length === 2 ? `(log(${p[0]})/log(${p[1]}))` : null),
   // Rational(p, q) → p/q
   Rational: (p) => (p.length === 2 ? `((${p[0]})/(${p[1]}))` : null),
-  // cbrt(x) в SymPy — главная ветвь x^(1/3)
+  // cbrt(x) в корпусе — главная ветвь x^(1/3)
   cbrt: (p) => (p.length === 1 ? `((${p[0]})^(1/3))` : null),
   // real_root(x, n) — вещественный корень: для нечётного целого n sign(x)·|x|^(1/n); иначе отказ
   real_root: (p, raw) => {
@@ -122,6 +123,9 @@ function translateWith(s, aliasIn) {
     if (ATOMS[name]) out += ATOMS[name];
     else if (NAME_MAP[name]) out += NAME_MAP[name];
     else if (KEEP.has(name)) out += name;
+    // абстрактная (неинтерпретируемая) функция корпуса: F(u), F0(x), F(c, d, cot(a + b*x), r, s) — остаётся вызовом
+    // функции-символа; невзятый интеграл от неё — частичный ответ, замкнутый — проверяется подстановкой (oracle.mjs)
+    else if (nxt === '(' && ABSTRACT.test(name)) out += name;
     else if (nxt === '(') return { text: null, why: `функция ${name}`, renames: {} };
     else if (name === 'e') { out += alias; renames.e = alias; }
     else out += name;
