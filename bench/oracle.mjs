@@ -399,7 +399,8 @@ async function checkCore(lisp, f, F, variable, params, timeoutMs) {
       // непроверяемой: независимая сверка — центральная разность самого F (она не использует diff); «zero» — F′ = f
       // до 1e-6, подделка с возмущением 1e-3 дала бы «nonzero»/«unknown». Опровергает (WRONG) только точная проверка.
       if (await fdDiff(lisp, F, f, variable, x, values, params, timeoutMs, 0, FD_MAX) === 'zero') return 'zero';
-      const ex = await exactDiff(lisp, F, f, variable, x, values, params, timeoutMs);
+      const ex0 = await exactDiff(lisp, F, f, variable, x, values, params, timeoutMs);
+      const ex = ex0 === 'unknown' ? await trigRatDiff(lisp, F, f, variable, x, values, params, timeoutMs) : ex0;
       if (ex !== 'unknown' || !dv) return ex;
       return (await fdConfirmsDiff(lisp, F, f, variable, x, values, params, timeoutMs, dv)) ? 'fdwrong' : ex;
     };
@@ -596,13 +597,74 @@ async function exactDiff(lisp, F, f, variable, xVal, values, params, timeoutMs) 
     if (!pr) return 'unknown';
     rules.push(`(list '${p} ${pr})`);
   }
-  const code = `(let* ((D ${derivCode(variable, F)}) (r (list ${rules.join(' ')}))) `
-    + `(let ((s (simplify (- (subst r D) (subst r '${f}))))) (if (pair? s) (simplify (expand s)) s)))`;
+  // ORACLE.POLE: в точке, где у D знаменатель точно 0 (ответ 3.5/151: (x − log eˣ)⁻¹ при вещественном x), simplify сводит 0⁻¹·0
+  // к 0, и «D − f = −f ≠ 0» выглядело точным опровержением (ложный WRONG ответа, совпадающего с эталоном). Такая точка — 'unknown.
+  // (subst упрощает сразу, поэтому основания проверяются по одному, до подстановки во всё D)
+  const code = `(letrec ((zp (lambda (e r) (cond ((not (pair? e)) #f) `
+    + `((and (equal? (car e) '^) (= (length e) 3) (number? (caddr e)) (< (caddr e) 0) (equal? (subst r (cadr e)) 0)) #t) `
+    + `(else (any? (lambda (u) (zp u r)) (cdr e))))))) `
+    + `(let* ((D ${derivCode(variable, F)}) (r (list ${rules.join(' ')}))) `
+    + `(if (zp D r) 'pole (let ((s (simplify (- (subst r D) (subst r '${f}))))) (if (pair? s) (simplify (expand s)) s)))))`;
   const res = await lisp.ask(code, Math.max(timeoutMs, 30000));
   if (!res.ans || typeof res.ans.result !== 'string') return 'unknown';
   const t = res.ans.result.trim();
   if (t === '0') return 'zero';
   if (/^-?\d+(\/\d+)?$/.test(t)) return 'nonzero';
+  return 'unknown';
+}
+
+// Точная проверка в рациональной точке окружности (ORACLE.TRIGRAT). Ответы вида Σ c_k·cos(u)^(−k)·sin(u)^j (4.1.2.2/783, /833,
+// /839: слагаемые до cos⁻¹¹ сокращаются до |f| ~ 1e3, в double — расхождение 2…7 %) зависят от x только через sin u, cos u
+// одного аргумента u. В рациональной x значения sin/cos иррациональны, и exactDiff не решает (unknown). Здесь вместо x берётся
+// точка u* = 2·atan(t) с рациональным t ≈ tan(u(x)/2) (шаг 1e-4, рядом с судимой точкой): sin u* = 2t/(1+t²), cos u* = (1−t²)/(1+t²) —
+// рациональны, и D − f в u* считается точно. 'zero — ровно 0; 'nonzero — рациональное ≠ 0 (F′ ≠ f в вещественной точке u*);
+// иначе (несколько аргументов, x вне sin/cos/tan/…, полюс, иррациональный остаток) — 'unknown.
+const TRIG_RAT_LISP = `(letrec ((tr-heads '(sin cos tan cot sec csc)) `
+  + `(tr-args (lambda (e acc) (cond ((not (pair? e)) acc) `
+  + `((and (member? (car e) tr-heads) (= (length e) 2) (contains-sym? (cadr e) VAR)) (if (member? (cadr e) acc) acc (cons (cadr e) acc))) `
+  + `(else (foldl (lambda (a s) (tr-args s a)) acc (cdr e)))))) `
+  + `(tr-rep (lambda (e u s c) (cond ((not (pair? e)) e) `
+  + `((and (member? (car e) tr-heads) (= (length e) 2) (equal? (cadr e) u)) `
+  + `(cond ((equal? (car e) 'sin) s) ((equal? (car e) 'cos) c) ((equal? (car e) 'tan) (/ s c)) ((equal? (car e) 'cot) (/ c s)) ((equal? (car e) 'sec) (/ 1 c)) (else (/ 1 s)))) `
+  + `(else (map (lambda (a) (tr-rep a u s c)) e))))))`;
+async function trigRatDiff(lisp, F, f, variable, xVal, values, params, timeoutMs) {
+  const xr = decimalToFraction(xVal);
+  if (!xr) return 'unknown';
+  const prules = [];
+  for (const p of params) {
+    const pr = decimalToFraction(values[p]);
+    if (!pr) return 'unknown';
+    prules.push(`(list '${p} ${pr})`);
+  }
+  const head = TRIG_RAT_LISP.replace('VAR', `'${variable}`);
+  // 1) единственный аргумент u и его значение в судимой точке
+  const q1 = `${head.slice(0, -1)}) (let* ((D ${derivCode(variable, F)}) (us (tr-args (list '- D '${f}) '()))) `
+    + `(if (= (length us) 1) (list 'u (eval-num (subst (list (list '${variable} ${xr}) ${prules.join(' ')}) (car us)))) 'many)))`;
+  const r1 = await lisp.ask(q1, Math.max(timeoutMs, 30000));
+  if (!r1.ans || typeof r1.ans.result !== 'string') return 'unknown';
+  let v1;
+  try { v1 = parseLisp(r1.ans.result); } catch { return 'unknown'; }
+  if (!Array.isArray(v1) || v1[0] !== 'u') return 'unknown';
+  const u0 = toComplex(v1[1]);
+  if (!u0 || u0[1] !== 0) return 'unknown';
+  const tn = Math.tan(u0[0] / 2);
+  if (!Number.isFinite(tn) || Math.abs(tn) > 1e6) return 'unknown';
+  const t = `${Math.round(tn * 1e4)}/10000`;
+  // 2) точная подстановка: sin, cos → рациональные, затем параметры; x не должен остаться
+  // ORACLE.POLE и здесь: знаменатель D, точно равный 0 в u* (3.5/178: sin u − log(e^(sin u))), — 'unknown, а не опровержение
+  const q2 = `(letrec ((zp (lambda (e r) (cond ((not (pair? e)) #f) `
+    + `((and (equal? (car e) '^) (= (length e) 3) (number? (caddr e)) (< (caddr e) 0) (equal? (subst r (cadr e)) 0)) #t) `
+    + `(else (any? (lambda (w) (zp w r)) (cdr e))))))) `
+    + `${head.slice(0, -1)}) (let* ((D ${derivCode(variable, F)}) (e (list '- D '${f})) (u (car (tr-args e '()))) `
+    + `(t ${t}) (s (/ (* 2 t) (+ 1 (* t t)))) (c (/ (- 1 (* t t)) (+ 1 (* t t)))) (pr (list ${prules.join(' ')})) `
+    + `(e2 (subst pr (tr-rep e u s c)))) `
+    + `(cond ((contains-sym? e2 '${variable}) 'xleft) ((zp (tr-rep D u s c) pr) 'pole) `
+    + `(else (let ((z (simplify e2))) (if (pair? z) (simplify (expand z)) z)))))))`;
+  const r2 = await lisp.ask(q2, Math.max(timeoutMs, 30000));
+  if (!r2.ans || typeof r2.ans.result !== 'string') return 'unknown';
+  const out = r2.ans.result.trim();
+  if (out === '0') return 'zero';
+  if (/^-?\d+(\/\d+)?$/.test(out)) return 'nonzero';
   return 'unknown';
 }
 
@@ -656,6 +718,18 @@ async function fdConfirmsDiff(lisp, F, f, variable, xVal, values, params, timeou
   if (typeof xVal !== 'number' || !dv || Math.abs(dv[1]) > 1e-12 * Math.max(1, Math.abs(dv[0]))) return false;
   const h = 1e-4;
   const rules = (xv) => `(list ${[`(list '${variable} ${xv})`].concat(params.map((p) => `(list '${p} ${values[p]})`)).join(' ')})`;
+  // ORACLE.POLE: знаменатель ответа точно 0 в этой точке (x − log eˣ при вещественном x) — значения F там — артефакт
+  // упрощения 0⁻¹·0 → 0, а не функция; «две производные согласны» ничего не опровергают
+  const xr = decimalToFraction(xVal);
+  const pr = params.map((p) => decimalToFraction(values[p]));
+  if (xr && pr.every(Boolean)) {
+    const rr = `(list (list '${variable} ${xr}) ${params.map((p, i) => `(list '${p} ${pr[i]})`).join(' ')})`;
+    const pc = `(letrec ((zp (lambda (e r) (cond ((not (pair? e)) #f) `
+      + `((and (equal? (car e) '^) (= (length e) 3) (number? (caddr e)) (< (caddr e) 0) (equal? (subst r (cadr e)) 0)) #t) `
+      + `(else (any? (lambda (u) (zp u r)) (cdr e))))))) (if (zp '${F} ${rr}) 'pole 'fine))`;
+    const pres = await lisp.ask(pc, Math.max(timeoutMs, 30000));
+    if (pres.ans && typeof pres.ans.result === 'string' && pres.ans.result.trim() === 'pole') return false;
+  }
   const code = withPrep(`(let ((num* (lambda (e) (let ((q (oc-prep e))) (or (polylog-evalf q) (eval-num q)))))) `
     + `(list (num* (subst ${rules(xVal)} '${f})) (num* (subst ${rules(xVal + h)} '${F})) `
     + `(num* (subst ${rules(xVal - h)} '${F}))))`);
