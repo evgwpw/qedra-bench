@@ -1,0 +1,439 @@
+# Lean: 2026-12-16, снимок 6a9ea150df99fb220d1038a5a8a497edc565d563
+
+- вход: `qedra_ref=rubi-pilot`, осколков 20, таймаут на пакет 900 с
+- прогон: https://github.com/evgwpw/qedra-bench/actions/runs/49879697948
+- всего теорем: 802
+| статус | теорем |
+|---|---|
+| passed | 401 |
+| failed | 389 |
+| failed-axioms | 0 |
+| timeout | 7 |
+| vacuous? | 0 |
+| unknown | 5 |
+
+| осколок | всего | passed | failed | failed-axioms | timeout | vacuous? | unknown |
+|---|---|---|---|---|---|---|---|
+| lean-1 | 67 | 40 | 22 | 0 | 0 | 0 | 5 |
+| lean-10 | 40 | 22 | 15 | 0 | 3 | 0 | 0 |
+| lean-11 | 15 | 8 | 7 | 0 | 0 | 0 | 0 |
+| lean-12 | 40 | 21 | 19 | 0 | 0 | 0 | 0 |
+| lean-13 | 25 | 12 | 13 | 0 | 0 | 0 | 0 |
+| lean-14 | 35 | 13 | 22 | 0 | 0 | 0 | 0 |
+| lean-15 | 10 | 6 | 4 | 0 | 0 | 0 | 0 |
+| lean-16 | 10 | 4 | 4 | 0 | 2 | 0 | 0 |
+| lean-17 | 85 | 60 | 25 | 0 | 0 | 0 | 0 |
+| lean-18 | 50 | 22 | 28 | 0 | 0 | 0 | 0 |
+| lean-19 | 55 | 29 | 26 | 0 | 0 | 0 | 0 |
+| lean-2 | 25 | 12 | 13 | 0 | 0 | 0 | 0 |
+| lean-20 | 30 | 14 | 16 | 0 | 0 | 0 | 0 |
+| lean-3 | 60 | 23 | 37 | 0 | 0 | 0 | 0 |
+| lean-4 | 45 | 21 | 22 | 0 | 2 | 0 | 0 |
+| lean-5 | 35 | 16 | 19 | 0 | 0 | 0 | 0 |
+| lean-6 | 100 | 39 | 61 | 0 | 0 | 0 | 0 |
+| lean-7 | 5 | 3 | 2 | 0 | 0 | 0 | 0 |
+| lean-8 | 20 | 12 | 8 | 0 | 0 | 0 | 0 |
+| lean-9 | 50 | 24 | 26 | 0 | 0 | 0 | 0 |
+## Не passed
+
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_2_1020` — failed: unsolved goals | a b c x : ℂ | h5 : c ^ 5 ≠ 0 | h_c : c ≠ 0 | h1 : HasDerivAt (fun t => t) 1 x
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_2_118` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h15 : 12 * a * x ^ 12 ≠ 0 | h32 : 33 * a ^ 2 * x ^ 11 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_2_119` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h9 : 13 * x ^ 13 ≠ 0 | h21 : 12 * x ^ 12 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_2_1236` — failed: unsolved goals | case e'_9.e'_5 | a b c d x : ℂ | h14 : 3 ≠ 0 | h23 h29 : 2 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_2_1237` — failed: unsolved goals | case e'_9.e'_5 | c d x : ℂ | h10 h_fac1 : 2 ≠ 0 | h1 : HasDerivAt (fun x => c) 0 x
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_2_1240` — failed: unsolved goals | a b c d x : ℂ | h27 : (a + b * x) ^ 2 * (-2 * a * d + 2 * b * c) ≠ 0 | h_a : a ≠ 0 | h_b : b ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_2_1265` — failed: unsolved goals | a b c d x : ℂ | h27 : (a + b * x) ^ 4 * (-4 * a * d + 4 * b * c) ≠ 0 | h_a : a ≠ 0 | h_b : b ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_2_1320` — failed: unsolved goals | a b c d x : ℂ | h27 : (a + b * x) ^ 11 * (-11 * a * d + 11 * b * c) ≠ 0 | h_a : a ≠ 0 | h_b : b ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_2_1321` — failed: unsolved goals | a b c d x : ℂ | h28 : 132 * (a + b * x) ^ 11 * (-a * d + b * c) ^ 2 ≠ 0 | h54 : (a + b * x) ^ 12 * (-12 * a * d + 12 * b * c) ≠ 0 | h_a : a ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_2_148` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h15 : 14 * a * x ^ 14 ≠ 0 | h34 : 182 * a ^ 2 * x ^ 13 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_2_150` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h15 : 16 * a * x ^ 16 ≠ 0 | h32 : 48 * a ^ 2 * x ^ 15 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_2_1887` — failed: unsolved goals | case e'_9.e'_5 | a b c d x : ℂ | h10 : 2 ≠ 0 | h18 : 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_2_1890` — failed: unsolved goals | case e'_9.e'_5 | x : ℂ | h1 : HasDerivAt (fun x => 2) 0 x | h2 : HasDerivAt (fun t => t) 1 x
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_2_1891` — failed: unsolved goals | case e'_9.e'_5 | pi x : ℂ | h7 h_fac1 : 4 ≠ 0 | h1 : HasDerivAt (fun x => pi) 0 x
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_2_1894` — failed: unsolved goals | case e'_9.e'_5 | x : ℂ | h7 : 3 ≠ 0 | h14 : 2 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_2_1896` — failed: unsolved goals | case e'_9.e'_5 | x : ℂ | h6 : 2 ≠ 0 | h11 : 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_2_1897` — failed: unsolved goals | case e'_9.e'_5 | x : ℂ | h1 : HasDerivAt (fun t => t) 1 x | ⊢ 4 = ↑4 * x ^ (4 - 1)
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_2_198` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h14 : 3 * a * (a + b * x) ^ 3 ≠ 0 | h_a : a ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_2_224` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h14 : 9 * a * (a + b * x) ^ 9 ≠ 0 | h_a : a ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_2_51` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h8 : 4 ≠ 0 | h19 : 5 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_2_65` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h8 : 3 ≠ 0 | h20 : 4 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_2_96` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h9 : 13 * x ^ 13 ≠ 0 | h21 : 12 * x ^ 12 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_2_97` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h8 : 9 ≠ 0 | h20 : 10 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_2_99` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h8 : 7 ≠ 0 | h20 : 8 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_2_996` — failed: unsolved goals | a b d x : ℂ | h15 : 3 * d ^ 3 ≠ 0 | h_d : d ≠ 0 | h_fac1 : 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_2_997` — failed: unsolved goals | case e'_9.e'_5 | a b d x : ℂ | h10 : d ^ 3 ≠ 0 | h21 : 2 * d ^ 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_3_1010` — failed: unsolved goals | A B a b d e x : ℂ | h50 : 12 * e * (d + e * x) ^ 3 * (-a * e + b * d) ^ 2 ≠ 0 | h86 : 4 * e * (d + e * x) ^ 4 * (-a * e + b * d) ≠ 0 | h_a : a ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_3_1058` — failed: Tactic `simp` failed with a nested error: | Tactic `simp` failed with a nested error: | maximum recursion depth has been reached | use `set_option maxRecDepth <num>` to increase limit | use `set_option diagnostics true` to get diagnostic information
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_3_1059` — failed: Tactic `simp` failed with a nested error: | Tactic `simp` failed with a nested error: | maximum recursion depth has been reached | use `set_option maxRecDepth <num>` to increase limit | use `set_option diagnostics true` to get diagnostic information
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_3_1060` — failed: Tactic `simp` failed with a nested error: | Tactic `simp` failed with a nested error: | maximum recursion depth has been reached | use `set_option maxRecDepth <num>` to increase limit | use `set_option diagnostics true` to get diagnostic information
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_3_1085` — failed: Tactic `simp` failed with a nested error: | Tactic `simp` failed with a nested error: | maximum recursion depth has been reached | use `set_option maxRecDepth <num>` to increase limit | use `set_option diagnostics true` to get diagnostic information
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_3_1117` — failed: unsolved goals | A B a b x : ℂ | h27 : (a + b * x) ^ 2 * (2 * A * b - 2 * B * a) ≠ 0 | h_A : A ≠ 0 | h_B : B ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_3_1144` — failed: unsolved goals | case e'_9.e'_5 | x : ℂ | h11 : 4 ≠ 0 | h19 : 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_3_1222` — failed: unsolved goals | case e'_9.e'_5 | x : ℂ | h16 : 3 ≠ 0 | h24 : 2 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_3_1256` — failed: unsolved goals | case e'_9.e'_5 | x : ℂ | h16 : 7 ≠ 0 | h24 : 6 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_3_1258` — failed: unsolved goals | case e'_9.e'_5 | x : ℂ | h7 : 7 ≠ 0 | h14 : 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_3_1266` — failed: unsolved goals | x : ℂ | h8 : 2187 * x + 1458 ≠ 0 | h19 : 729 * (3 * x + 2) ^ 2 ≠ 0 | h31 : 2187 * (3 * x + 2) ^ 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_3_128` — failed: unsolved goals | case e'_9.e'_5 | A B a b x : ℂ | h17 : 12 * a * x ^ 12 ≠ 0 | h42 : 132 * a ^ 2 * x ^ 11 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_3_129` — failed: unsolved goals | case e'_9.e'_5 | A B a b x : ℂ | h17 : 13 * a * x ^ 13 ≠ 0 | h44 : 156 * a ^ 2 * x ^ 12 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_3_1339` — failed: unsolved goals | case e'_9.e'_5 | x : ℂ | h11 : 2 ≠ 0 | h19 : 7 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_3_22` — failed: unsolved goals | case e'_9.e'_5 | a b c x : ℂ | h16 : 6 * x ^ 6 ≠ 0 | h37 : 30 * a * x ^ 5 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_3_23` — failed: unsolved goals | case e'_9.e'_5 | a b c x : ℂ | h12 : 7 * x ^ 7 ≠ 0 | h25 : 2 * x ^ 6 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_3_33` — failed: unsolved goals | case e'_9.e'_5 | a b c x : ℂ | h16 : 3 * x ^ 3 ≠ 0 | h_fac1 : 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_3_46` — failed: unsolved goals | case e'_9.e'_5 | a b c x : ℂ | h12 : 11 * x ^ 11 ≠ 0 | h25 : 2 * x ^ 10 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_3_47` — failed: unsolved goals | case e'_9.e'_5 | a b c x : ℂ | h12 : 12 * x ^ 12 ≠ 0 | h27 : 11 * x ^ 11 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_3_48` — failed: unsolved goals | case e'_9.e'_5 | A B a b x : ℂ | h9 : 5 ≠ 0 | h18 : 7 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_3_49` — failed: unsolved goals | case e'_9.e'_5 | A B a b x : ℂ | h9 : 4 ≠ 0 | h18 : 6 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_3_56` — failed: unsolved goals | case e'_9.e'_5 | A B a b x : ℂ | h10 : 3 * x ^ 3 ≠ 0 | h16 : x ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_3_57` — failed: unsolved goals | case e'_9.e'_5 | A B a b x : ℂ | h10 : 4 * x ^ 4 ≠ 0 | h19 : 2 * x ^ 2 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_3_58` — failed: unsolved goals | case e'_9.e'_5 | A B a b x : ℂ | h10 : 5 * x ^ 5 ≠ 0 | h19 : 3 * x ^ 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_3_59` — failed: unsolved goals | case e'_9.e'_5 | A B a b x : ℂ | h10 : 5 ≠ 0 | h20 : 8 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_3_60` — failed: unsolved goals | case e'_9.e'_5 | A B a b x : ℂ | h10 : 4 ≠ 0 | h20 : 7 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_3_61` — failed: unsolved goals | case e'_9.e'_5 | A B a b x : ℂ | h10 : 3 ≠ 0 | h20 : 6 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_3_62` — failed: unsolved goals | case e'_9.e'_5 | A B a b x : ℂ | h10 : 2 ≠ 0 | h20 : 5 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_3_8` — failed: unsolved goals | case e'_9.e'_5 | a b c x : ℂ | h12 : 5 * x ^ 5 ≠ 0 | h25 : 2 * x ^ 4 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_3_82` — failed: unsolved goals | case e'_9.e'_5 | A B a b x : ℂ | h17 : 5 * a * x ^ 5 ≠ 0 | h42 : 20 * a ^ 2 * x ^ 4 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_1_linear_t_1_1_1_3_9` — failed: unsolved goals | case e'_9.e'_5 | a b c x : ℂ | h12 : 6 * x ^ 6 ≠ 0 | h27 : 5 * x ^ 5 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_2_102` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h16 : 22 * a * x ^ 22 ≠ 0 | h34 : 110 * a ^ 2 * x ^ 20 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_2_103` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h16 : 24 * a * x ^ 24 ≠ 0 | h34 : 88 * a ^ 2 * x ^ 22 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_2_104` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h16 : 26 * a * x ^ 26 ≠ 0 | h34 : 78 * a ^ 2 * x ^ 24 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_2_105` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h9 : 28 * x ^ 28 ≠ 0 | h21 : 13 * x ^ 26 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_2_106` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h9 : 30 * x ^ 30 ≠ 0 | h21 : 7 * x ^ 28 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_2_107` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h9 : 32 * x ^ 32 ≠ 0 | h21 : 15 * x ^ 30 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_2_110` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h8 : 5 ≠ 0 | h20 : 7 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_2_118` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h9 : 11 * x ^ 11 ≠ 0 | h21 : 9 * x ^ 9 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_2_119` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h9 : 13 * x ^ 13 ≠ 0 | h21 : 11 * x ^ 11 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_2_195` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h15 : 18 * a * (a + b * x ^ 2) ^ 9 ≠ 0 | h_a : a ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_2_196` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h15 : 18 * a * (a + b * x ^ 2) ^ 9 ≠ 0 | h31 : 144 * a ^ 2 * (a + b * x ^ 2) ^ 8 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_2_197` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h15 : 18 * a * (a + b * x ^ 2) ^ 9 ≠ 0 | h31 : 72 * a ^ 2 * (a + b * x ^ 2) ^ 8 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_2_198` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h15 : 18 * a * (a + b * x ^ 2) ^ 9 ≠ 0 | h31 : 48 * a ^ 2 * (a + b * x ^ 2) ^ 8 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_2_199` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h17 : 18 * b ^ 5 * (a + b * x ^ 2) ^ 9 ≠ 0 | h33 : 4 * b ^ 5 * (a + b * x ^ 2) ^ 8 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_2_2` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h7 : 3 ≠ 0 | h14 : 5 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_2_200` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h16 : 18 * b ^ 4 * (a + b * x ^ 2) ^ 9 ≠ 0 | h34 : 16 * b ^ 4 * (a + b * x ^ 2) ^ 8 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_2_201` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h17 : 18 * b ^ 3 * (a + b * x ^ 2) ^ 9 ≠ 0 | h32 : 8 * b ^ 3 * (a + b * x ^ 2) ^ 8 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_2_21` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h9 : 3 * x ^ 3 ≠ 0 | h17 : x ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_2_233` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h13 : 2 * b * (a - b * x ^ 2) ≠ 0 | h_a : a ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_2_43` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h8 : 3 ≠ 0 | h20 : 5 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_2_48` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h9 : 7 * x ^ 7 ≠ 0 | h21 : 5 * x ^ 5 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_2_49` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h9 : 9 * x ^ 9 ≠ 0 | h21 : 7 * x ^ 7 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_2_52` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h8 : 12 ≠ 0 | h20 : 14 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_2_53` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h8 : 10 ≠ 0 | h20 : 12 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_2_55` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h16 : 12 * b ^ 3 ≠ 0 | h31 : 7 * b ^ 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_2_71` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h8 : 5 ≠ 0 | h20 : 7 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_2_72` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h8 : 3 ≠ 0 | h29 : 7 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_2_83` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h9 : 19 * x ^ 19 ≠ 0 | h21 : 17 * x ^ 17 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_2_88` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h16 : 18 * b ^ 3 ≠ 0 | h31 : 10 * b ^ 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_2_89` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h16 : 18 * b ^ 2 ≠ 0 | h29 : 20 * b ^ 2 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_4_0` — failed: unsolved goals | case e'_9.e'_5 | A B a b x : ℂ | h9 : 3 ≠ 0 | h18 : 7 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_4_113` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h9 : a - b * x ^ 2 ≠ 0 | h_a : a ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_4_119` — failed: unsolved goals | case e'_9.e'_5 | a b c x : ℂ | h7 h_fac1 : 4 ≠ 0 | h1 : HasDerivAt (fun x => c) 0 x
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_4_124` — failed: unsolved goals | a b c x : ℂ | h5 : x ≠ 0 | h1 : HasDerivAt (fun x => c) 0 x | h2 : HasDerivAt (fun t => -c) 0 x
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_4_148` — failed: unsolved goals | case e'_9.e'_5 | a b c d x : ℂ | h11 : 3 * x ^ 3 ≠ 0 | h25 : x ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_4_157` — failed: unsolved goals | case e'_9.e'_5 | a b c d x : ℂ | h12 : 3 * x ^ 3 ≠ 0 | h28 : x ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_4_164` — failed: unsolved goals | case e'_9.e'_5 | a b c d x : ℂ | h9 : x ≠ 0 | h39 : 9 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_4_28` — failed: unsolved goals | case e'_9.e'_5 | A B a b x : ℂ | h15 : 16 * b ^ 3 ≠ 0 | h38 : 12 * b ^ 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_4_52` — failed: unsolved goals | case e'_9.e'_5 | A B a b x : ℂ | h11 : 20 * x ^ 20 ≠ 0 | h21 : 8 * x ^ 8 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_5_16` — failed: unsolved goals | case e'_9.e'_5 | a b c d e f x : ℂ | h22 : 13 ≠ 0 | h55 : 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_5_17` — failed: unsolved goals | case e'_9.e'_5 | a b c d e f x : ℂ | h20 : 11 ≠ 0 | h49 : 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_8_63` — failed: unsolved goals | case e'_9.e'_5 | A B C D a b x : ℂ | h9 : 2 ≠ 0 | h18 : 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_2_quadratic_t_1_1_2_8_80` — failed: unsolved goals | case e'_9.e'_5 | A B C D a b x : ℂ | h20 : 8 * b ≠ 0 | h31 : 9 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_2_1401` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h7 : 9 ≠ 0 | h14 : 16 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_2_1523` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h8 : 6 ≠ 0 | h19 : 5 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_2_1524` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h8 : 5 ≠ 0 | h17 : 2 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_2_1546` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h9 : 5 * x ^ 5 ≠ 0 | h19 : 2 * x ^ 6 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_2_1550` — failed: unsolved goals | a b x : ℂ | h15 : 9 * a ^ 5 ≠ 0 | h32 : 5 * a ^ 5 ≠ 0 | h50 : 11 * a ^ 5 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_2_1551` — failed: unsolved goals | a b x : ℂ | h16 : 9 * a ^ 4 ≠ 0 | h33 : 10 * a ^ 4 ≠ 0 | h50 : 11 * a ^ 4 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_2_1552` — failed: unsolved goals | a b x : ℂ | h15 : 9 * a ^ 3 ≠ 0 | h29 : 5 * a ^ 3 ≠ 0 | h42 : 11 * a ^ 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_2_1553` — failed: unsolved goals | a b x : ℂ | h15 : 9 * a ^ 2 ≠ 0 | h27 : 10 * a ^ 2 ≠ 0 | h_a : a ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_2_1604` — failed: unsolved goals | a b x : ℂ | h13 : 2 * a * (a * x + b) ^ 2 ≠ 0 | h_a : a ≠ 0 | h_b : b ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_2_1785` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h8 : 3 ≠ 0 | h21 : x ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_2_1789` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h6 : x ≠ 0 | h17 : 3 * x ^ 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_2_1790` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h6 : x ^ 2 ≠ 0 | h14 : 6 * b ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_2_1791` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h9 : 3 * x ^ 3 ≠ 0 | h20 : 5 * x ^ 5 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_2_210` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h8 : 4 * x ^ 4 ≠ 0 | h12 : x ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_2_211` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h8 : 5 * x ^ 5 ≠ 0 | h15 : 2 * x ^ 2 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_2_212` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h8 : 6 * x ^ 6 ≠ 0 | h15 : 3 * x ^ 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_2_213` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h8 : 7 * x ^ 7 ≠ 0 | h15 : 4 * x ^ 4 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_2_241` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h16 : 12 * a * x ^ 12 ≠ 0 | h_a : a ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_2_2522` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h12 : 169 * b ≠ 0 | h_b : b ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_2_2523` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h12 : 325 * b ≠ 0 | h_b : b ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_2_254` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h8 : 18 ≠ 0 | h20 : 21 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_2_258` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h16 : 18 * b ^ 2 ≠ 0 | h29 : 21 * b ^ 2 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_2_259` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h12 : 18 * b ≠ 0 | h_b : b ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_2_2637` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h16 : 27 * a * x ^ 27 ≠ 0 | h_a : a ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_2_268` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h16 : 24 * a * x ^ 24 ≠ 0 | h34 : 84 * a ^ 2 * x ^ 21 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_2_269` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h9 : 27 * x ^ 27 ≠ 0 | h21 : 24 * x ^ 24 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_2_272` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h8 : 4 ≠ 0 | h20 : 7 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_2_273` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h8 : 2 ≠ 0 | h29 : 4 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_2_279` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h9 : 7 * x ^ 7 ≠ 0 | h21 : 4 * x ^ 4 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_2_282` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h17 : 27 * b ^ 6 ≠ 0 | h33 : 6 * b ^ 6 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_2_283` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h16 : 27 * b ^ 5 ≠ 0 | h34 : 15 * b ^ 5 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_2_306` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h8 : 2 ≠ 0 | h20 : 5 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_2_576` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h7 : 5 ≠ 0 | h14 : 9 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_2_577` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h7 : 4 ≠ 0 | h14 : 8 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_2_588` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h8 : 7 * x ^ 7 ≠ 0 | h15 : 3 * x ^ 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_2_589` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h8 : 8 * x ^ 8 ≠ 0 | h15 : 4 * x ^ 4 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_2_597` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h15 : 5 ≠ 0 | h24 : 9 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_3_1` — failed: unsolved goals | case e'_9.e'_5 | a b c d x : ℂ | h16 : 13 ≠ 0 | h35 : 4 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_3_45` — failed: unsolved goals | case e'_9.e'_5 | a b c d x : ℂ | h16 : 17 ≠ 0 | h35 : 5 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_3_9` — failed: unsolved goals | case e'_9.e'_5 | a b c d x : ℂ | h23 : 4 ≠ 0 | h34 : 10 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_4_12` — failed: unsolved goals | case e'_9.e'_5 | A B a b x : ℂ | h16 : 10 ≠ 0 | h34 : 4 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_4_15` — failed: unsolved goals | case e'_9.e'_5 | A B a b x : ℂ | h11 : 2 * x ^ 2 ≠ 0 | h21 : 7 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_4_24` — failed: unsolved goals | case e'_9.e'_5 | A B a b x : ℂ | h10 : 8 ≠ 0 | h20 : 26 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_4_25` — failed: unsolved goals | case e'_9.e'_5 | A B a b x : ℂ | h10 : 7 ≠ 0 | h20 : 25 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_4_31` — failed: unsolved goals | case e'_9.e'_5 | A B a b x : ℂ | h16 : 19 ≠ 0 | h35 : 4 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_4_4` — failed: unsolved goals | case e'_9.e'_5 | A B a b x : ℂ | h7 : x ≠ 0 | h16 : 5 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_4_48` — failed: unsolved goals | case e'_9.e'_5 | A B a b x : ℂ | h11 : 16 * x ^ 16 ≠ 0 | h21 : 2 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_4_49` — failed: unsolved goals | case e'_9.e'_5 | A B a b x : ℂ | h11 : 17 * x ^ 17 ≠ 0 | h36 : 14 * x ^ 14 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_4_5` — failed: unsolved goals | case e'_9.e'_5 | A B a b x : ℂ | h10 : 2 * x ^ 2 ≠ 0 | h19 : 4 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_8_134` — failed: unsolved goals | case e'_9.e'_5 | a b e f x : ℂ | h19 : 5 ≠ 0 | h30 : 9 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_8_135` — failed: unsolved goals | case e'_9.e'_5 | c e f x : ℂ | h10 : 3 ≠ 0 | h23 : 7 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_8_136` — failed: unsolved goals | case e'_9.e'_5 | a c e f x : ℂ | h19 : 5 ≠ 0 | h30 : 9 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_8_137` — failed: unsolved goals | case e'_9.e'_5 | b c e f x : ℂ | h10 : 2 ≠ 0 | h21 : 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_8_144` — failed: unsolved goals | case e'_9.e'_5 | a c d e f x : ℂ | h19 : 5 ≠ 0 | h30 : 9 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_8_145` — failed: unsolved goals | case e'_9.e'_5 | b c d e f x : ℂ | h10 : 2 ≠ 0 | h21 : 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_8_146` — failed: unsolved goals | case e'_9.e'_5 | a b c d e f x : ℂ | h16 : 2 ≠ 0 | h27 : 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_8_147` — failed: unsolved goals | case e'_9.e'_5 | a b c d e f x : ℂ | h16 : 2 ≠ 0 | h27 : 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_8_182` — failed: unsolved goals | x : ℂ | h6 h_fac1 : 1 - x ≠ 0 | h1 h2 : HasDerivAt (fun x => 1) 0 x | h3 : HasDerivAt (fun t => t) 1 x
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_8_183` — failed: unsolved goals | x : ℂ | h9 : 2 * (1 - x) ^ 2 ≠ 0 | h_fac1 : 2 ≠ 0 | h_fac2 : 1 - x ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_8_330` — failed: unsolved goals | case e'_9.e'_5 | a b c d e x : ℂ | h10 : 4 ≠ 0 | h20 : 5 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_8_376` — failed: unsolved goals | case e'_9.e'_5 | a b c d e f g h x : ℂ | h14 : 2 ≠ 0 | h24 : 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_8_395` — failed: unsolved goals | case e'_9.e'_5 | a b c d e f g h x : ℂ | h10 : 2 ≠ 0 | h20 : 4 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_8_396` — failed: unsolved goals | case e'_9.e'_5 | a b c d e f g h x : ℂ | h16 : 2 ≠ 0 | h27 : 6 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_8_473` — failed: unsolved goals | case e'_9.e'_5 | a b c d e f x : ℂ | h14 : 2 ≠ 0 | h24 : 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_8_475` — failed: unsolved goals | case e'_9.e'_5 | a b c d e f x : ℂ | h16 : 2 ≠ 0 | h27 : 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_8_480` — failed: unsolved goals | case e'_9.e'_5 | a b c d e f x : ℂ | h10 : 5 ≠ 0 | h20 : 6 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_3_general_t_1_1_3_8_53` — failed: unsolved goals | case e'_9.e'_5 | a b c d x : ℂ | h16 : 2 ≠ 0 | h31 : 4 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_4_improper_t_1_1_4_2_10` — failed: unsolved goals | case e'_9.e'_5 | x : ℂ | h7 : 19 ≠ 0 | h14 : 17 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_4_improper_t_1_1_4_2_204` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h7 : 3 ≠ 0 | h14 : 4 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_4_improper_t_1_1_4_2_206` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h10 h_fac1 : 2 ≠ 0 | h1 : HasDerivAt (fun x => a) 0 x
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_4_improper_t_1_1_4_2_207` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h8 : 7 ≠ 0 | h17 : 4 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_4_improper_t_1_1_4_2_210` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h8 : 4 ≠ 0 | h19 : 5 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_4_improper_t_1_1_4_2_3` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h10 h_fac1 : 3 ≠ 0 | h1 : HasDerivAt (fun x => a) 0 x
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_4_improper_t_1_1_4_2_321` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h12 : 2 * x ^ 2 * (a + b) ^ 3 ≠ 0 | h_a : a ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_4_improper_t_1_1_4_2_328` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h12 : 481 * b ≠ 0 | h_b : b ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_4_improper_t_1_1_4_3_1` — failed: unsolved goals | case e'_9.e'_5 | A B b c x : ℂ | h9 : 4 ≠ 0 | h18 : 8 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_4_improper_t_1_1_4_3_10` — failed: unsolved goals | case e'_9.e'_5 | A B b c x : ℂ | h10 : 5 * x ^ 5 ≠ 0 | h16 : x ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_4_improper_t_1_1_4_3_11` — failed: unsolved goals | case e'_9.e'_5 | A B b c x : ℂ | h10 : 5 ≠ 0 | h20 : 11 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_4_improper_t_1_1_4_3_12` — failed: unsolved goals | case e'_9.e'_5 | A B b c x : ℂ | h10 : 4 ≠ 0 | h20 : 10 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_4_improper_t_1_1_4_3_13` — failed: unsolved goals | case e'_9.e'_5 | A B b c x : ℂ | h10 : 3 ≠ 0 | h20 : 9 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_4_improper_t_1_1_4_3_28` — failed: unsolved goals | case e'_9.e'_5 | A B b c x : ℂ | h16 : 9 ≠ 0 | h35 : 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_4_improper_t_1_1_4_3_36` — failed: unsolved goals | case e'_9.e'_5 | A B b c x : ℂ | h11 : 7 * x ^ 7 ≠ 0 | h36 : 5 * x ^ 5 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_4_improper_t_1_1_4_3_6` — failed: unsolved goals | case e'_9.e'_5 | A B b c x : ℂ | h7 : x ≠ 0 | h16 h_fac1 : 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_1_binomial_products_t_1_1_4_improper_t_1_1_4_3_8` — failed: unsolved goals | case e'_9.e'_5 | A B b c x : ℂ | h10 : 3 * x ^ 3 ≠ 0 | h26 : x ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_2_1096` — timeout: (deterministic) timeout at `whnf`, maximum number of heartbeats (4000000) has been reached
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_2_1105` — failed: unsolved goals | case e'_9.e'_5 | a b c d x : ℂ | h16 h_fac1 : 3 ≠ 0 | h1 : HasDerivAt (fun x => d) 0 x
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_2_1107` — failed: unsolved goals | case e'_9.e'_5 | a b c d x : ℂ | h12 : 8 * c * d ^ 2 ≠ 0 | h20 : 12 * d ^ 2 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_2_1121` — failed: unsolved goals | case e'_9.e'_5 | a b c d x : ℂ | h16 h_fac1 : 4 ≠ 0 | h1 : HasDerivAt (fun x => d) 0 x
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_2_1153` — failed: unsolved goals | case e'_9.e'_5 | a b c d x : ℂ | h14 : a + b * x + c * x ^ 2 ≠ 0 | h_a : a ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_2_1423` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h19 h_fac1 : 3 ≠ 0 | h1 : HasDerivAt (fun x => a) 0 x
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_2_1478` — failed: unsolved goals | a b x : ℂ | h10 : b * (a + b * x) ≠ 0 | h_a : a ≠ 0 | h_b : b ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_2_1500` — failed: unsolved goals | a b d e x : ℂ | h15 : 4 * b ^ 2 * (a + b * x) ^ 4 ≠ 0 | h36 : 5 * b ^ 2 * (a + b * x) ^ 5 ≠ 0 | h_a : a ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_2_1729` — failed: unsolved goals | case e'_9.e'_5 | a b c d x : ℂ | h10 h_fac1 : 2 ≠ 0 | h1 : HasDerivAt (fun x => c) 0 x
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_2_1739` — failed: unsolved goals | a b c d x : ℂ | h14 : 4 * d ^ 2 ≠ 0 | h35 : 3 * d ^ 2 ≠ 0 | h_d : d ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_2_1754` — failed: unsolved goals | a b c d x : ℂ | h14 : 5 * d ^ 2 ≠ 0 | h35 : 4 * d ^ 2 ≠ 0 | h_d : d ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_2_1755` — failed: unsolved goals | a b c d x : ℂ | h11 : 4 * d ≠ 0 | h_d : d ≠ 0 | h_fac1 : 4 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_2_1780` — failed: unsolved goals | a b c d x : ℂ | h10 : d * (c + d * x) ≠ 0 | h_c : c ≠ 0 | h_d : d ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_2_1808` — failed: unsolved goals | a c d e x : ℂ | h21 : 4 * c ^ 2 * d ^ 2 ≠ 0 | h51 : 3 * c ^ 2 * d ^ 2 ≠ 0 | h_c : c ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_2_1809` — failed: unsolved goals | a c d e x : ℂ | h17 : 3 * c * d ≠ 0 | h_c : c ≠ 0 | h_d : d ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_2_1813` — failed: unsolved goals | a c d e x : ℂ | h32 : (d + e * x) ^ 3 * (-3 * a * e ^ 2 + 3 * c * d ^ 2) ≠ 0 | h_a : a ≠ 0 | h_c : c ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_2_2070` — failed: unsolved goals | case e'_9.e'_5 | a b c d e x : ℂ | h14 : 4 ≠ 0 | h23 h29 : 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_2_2081` — failed: unsolved goals | case e'_9.e'_5 | a b c d e x : ℂ | h23 : 2 ≠ 0 | h34 : 6 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_2_2095` — failed: unsolved goals | case e'_9.e'_5 | a b c x : ℂ | h16 h39 : 2 ≠ 0 | h56 : 4 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_2_2110` — failed: unsolved goals | case e'_9.e'_5 | a b c x : ℂ | h35 : 3 ≠ 0 | h62 : 2 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_2_2124` — failed: unsolved goals | case e'_9.e'_5 | x : ℂ | h5 : 8 ≠ 0 | h12 : 7 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_2_2125` — failed: unsolved goals | case e'_9.e'_5 | x : ℂ | h5 : 7 ≠ 0 | h12 : 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_2_2141` — failed: unsolved goals | case e'_9.e'_5 | x : ℂ | h4 : x ≠ 0 | h9 : x ^ 2 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_2_241` — failed: unsolved goals | case e'_9.e'_5 | b c d e x : ℂ | h11 : 4 ≠ 0 | h34 : 5 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_2_488` — failed: unsolved goals | case e'_9.e'_5 | a c d e x : ℂ | h35 h63 : 3 ≠ 0 | h114 h132 : 5 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_2_489` — failed: unsolved goals | case e'_9.e'_5 | a c d e x : ℂ | h18 : 4 ≠ 0 | h34 h59 : 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_2_490` — failed: unsolved goals | case e'_9.e'_5 | a c d e x : ℂ | h27 : 3 ≠ 0 | h54 : 5 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_2_970` — failed: unsolved goals | c d e x : ℂ | h14 : 4 * e ≠ 0 | h_e : e ≠ 0 | h_fac1 : 4 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_2_971` — failed: unsolved goals | c d e x : ℂ | h14 : 3 * e ≠ 0 | h_e : e ≠ 0 | h_fac1 : 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_2_984` — failed: unsolved goals | c d e x : ℂ | h15 : 2 * c * e * (d + e * x) ^ 2 ≠ 0 | h_c : c ≠ 0 | h_d : d ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_2_992` — failed: unsolved goals | c d e x : ℂ | h13 : c ^ 2 * e * (d + e * x) ≠ 0 | h_c : c ≠ 0 | h_d : d ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_2_994` — failed: unsolved goals | c d e x : ℂ | h16 : 3 * c ^ 2 * e * (d + e * x) ^ 3 ≠ 0 | h_c : c ≠ 0 | h_d : d ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_3_1130` — failed: unsolved goals | case e'_9.e'_5 | A B b c d e x : ℂ | h12 : 4 ≠ 0 | h24 : 9 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_3_1131` — failed: unsolved goals | case e'_9.e'_5 | A B b c x : ℂ | h10 : 4 ≠ 0 | h20 : 8 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_3_1496` — failed: unsolved goals | case e'_9.e'_5 | a b c x : ℂ | h14 h_fac1 : 2 ≠ 0 | h1 : HasDerivAt (fun x => a) 0 x
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_3_15` — failed: unsolved goals | case e'_9.e'_5 | A B b c x : ℂ | h10 : 5 ≠ 0 | h20 : 8 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_3_1505` — failed: unsolved goals | case e'_9.e'_5 | a b c d e x : ℂ | h36 : 2 ≠ 0 | h49 : 7 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_3_18` — failed: unsolved goals | case e'_9.e'_5 | A B b c x : ℂ | h10 : 2 ≠ 0 | h20 : 5 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_3_19` — failed: unsolved goals | A B b c x : ℂ | h14 : 4 * c ^ 2 ≠ 0 | h35 : 3 * c ^ 2 ≠ 0 | h_c : c ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_3_1945` — failed: unsolved goals | a b d e x : ℂ | h16 : 2 * b ^ 3 * (a + b * x) ^ 2 ≠ 0 | h41 : 3 * b ^ 3 * (a + b * x) ^ 3 ≠ 0 | h64 : 4 * b ^ 3 * (a + b * x) ^ 4 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_3_1946` — failed: unsolved goals | a b d e x : ℂ | h15 : 3 * b ^ 2 * (a + b * x) ^ 3 ≠ 0 | h36 : 4 * b ^ 2 * (a + b * x) ^ 4 ≠ 0 | h_a : a ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_3_1947` — failed: unsolved goals | a b x : ℂ | h13 : 4 * b * (a + b * x) ^ 4 ≠ 0 | h_a : a ≠ 0 | h_b : b ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_3_24` — failed: unsolved goals | case e'_9.e'_5 | A B b c x : ℂ | h11 : 4 * x ^ 4 ≠ 0 | h18 : x ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_3_25` — failed: unsolved goals | case e'_9.e'_5 | A B b c x : ℂ | h11 : 5 * x ^ 5 ≠ 0 | h21 : 2 * x ^ 2 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_3_257` — failed: unsolved goals | case e'_9.e'_5 | A B a c x : ℂ | h10 : 4 ≠ 0 | h21 : 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_3_259` — failed: unsolved goals | case e'_9.e'_5 | A B a c x : ℂ | h10 h21 : 2 ≠ 0 | h32 : 6 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_3_260` — failed: unsolved goals | case e'_9.e'_5 | A B a c x : ℂ | h19 : 3 ≠ 0 | h30 : 5 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_3_265` — failed: unsolved goals | case e'_9.e'_5 | A B a c x : ℂ | h10 : 3 ≠ 0 | h24 : 5 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_3_266` — failed: unsolved goals | case e'_9.e'_5 | A B a c x : ℂ | h10 : 2 ≠ 0 | h24 : 4 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_3_267` — failed: unsolved goals | case e'_9.e'_5 | A B a c x : ℂ | h30 : 5 ≠ 0 | h41 : 7 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_3_31` — failed: unsolved goals | case e'_9.e'_5 | A B b c x : ℂ | h10 : 3 ≠ 0 | h20 : 7 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_3_33` — failed: unsolved goals | A B b c x : ℂ | h14 : 5 * c ^ 2 ≠ 0 | h35 : 4 * c ^ 2 ≠ 0 | h_c : c ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_3_509` — failed: unsolved goals | case e'_9.e'_5 | A B a b x : ℂ | h10 : 5 ≠ 0 | h20 : 8 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_3_512` — failed: unsolved goals | case e'_9.e'_5 | A B a b x : ℂ | h10 : 2 ≠ 0 | h20 : 5 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_3_538` — failed: unsolved goals | case e'_9.e'_5 | A B a b x : ℂ | h10 : 6 ≠ 0 | h20 : 13 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_3_556` — failed: unsolved goals | case e'_9.e'_5 | A B a b x : ℂ | h11 : 12 * x ^ 12 ≠ 0 | h21 : 5 * x ^ 5 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_3_562` — failed: unsolved goals | case e'_9.e'_5 | d e x : ℂ | h9 : 15 ≠ 0 | h14 h18 : 11 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_3_563` — failed: unsolved goals | case e'_9.e'_5 | d e x : ℂ | h9 : 14 ≠ 0 | h13 h19 : 13 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_3_584` — failed: unsolved goals | case e'_9.e'_5 | d e x : ℂ | h8 : 18 * x ^ 18 ≠ 0 | h15 : 7 * x ^ 7 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_3_587` — failed: unsolved goals | case e'_9.e'_5 | x : ℂ | h5 : 23 ≠ 0 | h10 : 2 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_3_588` — failed: unsolved goals | case e'_9.e'_5 | x : ℂ | h5 : 22 ≠ 0 | h12 : 21 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_3_596` — failed: unsolved goals | case e'_9.e'_5 | x : ℂ | h7 : 14 ≠ 0 | h16 : 13 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_3_597` — failed: unsolved goals | case e'_9.e'_5 | x : ℂ | h7 : 13 ≠ 0 | h14 : 12 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_3_611` — failed: unsolved goals | case e'_9.e'_5 | x : ℂ | h11 : 12 * x ^ 12 ≠ 0 | h_fac1 : 12 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_3_850` — failed: unsolved goals | case e'_9.e'_5 | A B a b c x : ℂ | h10 : 4 * x ^ 4 ≠ 0 | h16 : x ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_3_864` — failed: unsolved goals | case e'_9.e'_5 | A B a b c x : ℂ | h11 : 7 * x ^ 7 ≠ 0 | h21 : 2 * x ^ 2 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_3_865` — failed: unsolved goals | case e'_9.e'_5 | A B a b c x : ℂ | h11 : 8 * x ^ 8 ≠ 0 | h21 : 3 * x ^ 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_3_866` — failed: unsolved goals | case e'_9.e'_5 | A B a b c x : ℂ | h10 : 3 ≠ 0 | h20 : 10 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_3_867` — failed: unsolved goals | case e'_9.e'_5 | A B a b c x : ℂ | h10 : 2 ≠ 0 | h20 : 9 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_5_16` — failed: unsolved goals | case e'_9.e'_5 | x : ℂ | h7 : 7 ≠ 0 | h14 : 6 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_9_136` — failed: unsolved goals | case e'_9.e'_5 | A C a b c x : ℂ | h32 : 5 ≠ 0 | h43 : 11 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_9_137` — failed: unsolved goals | case e'_9.e'_5 | A C a b c x : ℂ | h20 : 2 ≠ 0 | h35 : 8 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_9_138` — failed: unsolved goals | case e'_9.e'_5 | A C a b c x : ℂ | h26 : 3 ≠ 0 | h37 : 7 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_9_139` — failed: unsolved goals | case e'_9.e'_5 | A C a b c x : ℂ | h14 : 2 ≠ 0 | h24 : 4 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_9_171` — failed: unsolved goals | case e'_9.e'_5 | x : ℂ | h17 h_fac1 : 4 * x ^ 2 + 14 * x + 8 ≠ 0 | h1 : HasDerivAt (fun x => -3) 0 x
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_9_31` — failed: unsolved goals | case e'_9.e'_5 | A B C a c d e x : ℂ | h22 : 12 ≠ 0 | h52 : 4 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_9_40` — failed: unsolved goals | case e'_9.e'_5 | a b c d x : ℂ | h14 : c + d * x ≠ 0 | h_c : c ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_1_quadratic_t_1_2_1_9_41` — failed: unsolved goals | case e'_9.e'_5 | a b c d x : ℂ | h14 : c + d * x ≠ 0 | h_c : c ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_2_quartic_t_1_2_2_2_130` — failed: unsolved goals | case e'_9.e'_5 | b c x : ℂ | h7 : 5 ≠ 0 | h14 : 7 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_2_quartic_t_1_2_2_2_131` — failed: unsolved goals | case e'_9.e'_5 | b c x : ℂ | h7 : 4 ≠ 0 | h14 : 6 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_2_quartic_t_1_2_2_2_154` — failed: unsolved goals | case e'_9.e'_5 | b c x : ℂ | h8 : 5 ≠ 0 | h20 : 7 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_2_quartic_t_1_2_2_2_155` — failed: unsolved goals | case e'_9.e'_5 | b c x : ℂ | h16 : 8 * c ^ 2 ≠ 0 | h29 : 10 * c ^ 2 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_2_quartic_t_1_2_2_2_156` — failed: unsolved goals | case e'_9.e'_5 | b c x : ℂ | h8 : 3 ≠ 0 | h20 : 5 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_2_quartic_t_1_2_2_2_162` — failed: unsolved goals | case e'_9.e'_5 | b c x : ℂ | h9 : 3 * x ^ 3 ≠ 0 | h18 : x ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_2_quartic_t_1_2_2_2_164` — failed: unsolved goals | case e'_9.e'_5 | b c x : ℂ | h9 : 5 * x ^ 5 ≠ 0 | h17 : x ^ 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_2_quartic_t_1_2_2_2_410` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h6 : x ≠ 0 | h22 h_fac1 : 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_2_quartic_t_1_2_2_2_412` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h9 : 3 * x ^ 3 ≠ 0 | h17 : x ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_2_quartic_t_1_2_2_2_418` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h16 : 10 * b ^ 3 ≠ 0 | h31 : 6 * b ^ 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_2_quartic_t_1_2_2_2_431` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h9 : 7 * x ^ 7 ≠ 0 | h21 : 5 * x ^ 5 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_2_quartic_t_1_2_2_2_440` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h8 : 9 ≠ 0 | h20 : 11 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_2_quartic_t_1_2_2_2_442` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h8 : 7 ≠ 0 | h20 : 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_2_quartic_t_1_2_2_2_443` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h16 : 14 * b ^ 3 ≠ 0 | h31 : 8 * b ^ 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_2_quartic_t_1_2_2_2_458` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h9 : 9 * x ^ 9 ≠ 0 | h21 : 7 * x ^ 7 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_2_quartic_t_1_2_2_2_462` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h9 : 13 * x ^ 13 ≠ 0 | h21 : 11 * x ^ 11 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_2_quartic_t_1_2_2_2_532` — failed: unsolved goals | case e'_9.e'_5 | x : ℂ | h9 h_fac1 : 2 * x ^ 2 + 2 ≠ 0 | h1 : HasDerivAt (fun x => -1) 0 x
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_2_quartic_t_1_2_2_2_535` — failed: unsolved goals | case e'_9.e'_5 | x : ℂ | h9 h_fac1 : 18 - 2 * x ^ 2 ≠ 0 | h1 : HasDerivAt (fun x => 1) 0 x
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_2_quartic_t_1_2_2_2_835` — failed: unsolved goals | case e'_9.e'_5 | a b c x : ℂ | h8 : 2 ≠ 0 | h20 : 4 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_2_quartic_t_1_2_2_3_129` — failed: unsolved goals | case e'_9.e'_5 | a c d e x : ℂ | h16 : 3 ≠ 0 | h30 : 5 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_2_quartic_t_1_2_2_3_243` — failed: unsolved goals | case e'_9.e'_5 | a b c d e x : ℂ | h16 : 9 ≠ 0 | h34 : 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_2_quartic_t_1_2_2_3_50` — failed: unsolved goals | case e'_9.e'_5 | x : ℂ | h9 h_fac1 : 1 - 2 * x ^ 2 ≠ 0 | h1 : HasDerivAt (fun t => t) 1 x
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_2_quartic_t_1_2_2_4_2` — failed: unsolved goals | case e'_9.e'_5 | a c d e x : ℂ | h10 : 2 ≠ 0 | h24 : 6 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_2_quartic_t_1_2_2_4_59` — failed: unsolved goals | case e'_9.e'_5 | d e x : ℂ | h10 : 24 ≠ 0 | h14 h18 : 22 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_2_quartic_t_1_2_2_4_99` — failed: unsolved goals | case e'_9.e'_5 | A B a b c x : ℂ | h8 : x ≠ 0 | h18 : 13 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_2_quartic_t_1_2_2_6_0` — failed: unsolved goals | case e'_9.e'_5 | A B C a b c x : ℂ | h9 : 3 ≠ 0 | h18 : 4 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_2_quartic_t_1_2_2_6_1` — failed: unsolved goals | case e'_9.e'_5 | A B C a b c x : ℂ | h9 : 2 ≠ 0 | h18 : 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_2_quartic_t_1_2_2_6_11` — failed: unsolved goals | case e'_9.e'_5 | A B C a b c x : ℂ | h10 : 2 ≠ 0 | h20 : 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_3_general_t_1_2_3_2_270` — failed: unsolved goals | case e'_9.e'_5 | x : ℂ | h9 h_fac1 : 4 * x ^ 4 + 4 ≠ 0 | h1 : HasDerivAt (fun x => -1) 0 x
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_3_general_t_1_2_3_4_100` — failed: unsolved goals | case e'_9.e'_5 | b c x : ℂ | h12 h_fac1 : 14 ≠ 0 | h1 : HasDerivAt (fun x => b) 0 x
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_3_general_t_1_2_3_4_108` — failed: unsolved goals | case e'_9.e'_5 | a b c x : ℂ | h16 : 7 * (a + b * x + c * x ^ 2) ^ 7 ≠ 0 | h_a : a ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_3_general_t_1_2_3_4_116` — failed: unsolved goals | case e'_9.e'_5 | a b c x : ℂ | h16 : 7 * (a - b * x - c * x ^ 2) ^ 7 ≠ 0 | h_a : a ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_3_general_t_1_2_3_4_118` — failed: unsolved goals | case e'_9.e'_5 | a b c x : ℂ | h17 : 21 * (a - b * x ^ 3 - c * x ^ 6) ^ 7 ≠ 0 | h_a : a ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_3_general_t_1_2_3_4_122` — failed: unsolved goals | case e'_9.e'_5 | b c x : ℂ | h14 : 7 * (b * x + c * x ^ 2) ^ 7 ≠ 0 | h_b : b ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_3_general_t_1_2_3_4_2` — failed: unsolved goals | case e'_9.e'_5 | a b c d e x : ℂ | h16 : 16 ≠ 0 | h35 : 4 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_3_general_t_1_2_3_4_4` — failed: unsolved goals | case e'_9.e'_5 | a b c d e x : ℂ | h14 : 10 ≠ 0 | h28 : 7 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_3_general_t_1_2_3_4_92` — failed: unsolved goals | case e'_9.e'_5 | a b c x : ℂ | h14 h_fac1 : 14 ≠ 0 | h1 : HasDerivAt (fun x => a) 0 x
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_3_general_t_1_2_3_4_93` — failed: unsolved goals | case e'_9.e'_5 | a b c x : ℂ | h15 h_fac1 : 28 ≠ 0 | h1 : HasDerivAt (fun x => a) 0 x
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_4_improper_t_1_2_4_2_0` — failed: unsolved goals | case e'_9.e'_5 | a b c x : ℂ | h7 : 5 ≠ 0 | h14 : 6 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_4_improper_t_1_2_4_2_1` — failed: unsolved goals | case e'_9.e'_5 | a b c x : ℂ | h7 : 4 ≠ 0 | h14 : 5 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_4_improper_t_1_2_4_2_2` — failed: unsolved goals | case e'_9.e'_5 | a b c x : ℂ | h7 : 3 ≠ 0 | h14 : 4 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_4_improper_t_1_2_4_2_3` — failed: unsolved goals | case e'_9.e'_5 | a b c x : ℂ | h7 : 2 ≠ 0 | h14 : 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_2_trinomial_products_t_1_2_4_improper_t_1_2_4_2_6` — failed: unsolved goals | case e'_9.e'_5 | a b c x : ℂ | h8 : 6 ≠ 0 | h19 : 7 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_3_miscellaneous_t_1_3_1_110` — failed: unsolved goals | case e'_9.e'_5 | a x : ℂ | h13 : 13 ≠ 0 | h27 : 5 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_3_miscellaneous_t_1_3_1_154` — failed: unsolved goals | case e'_9.e'_5 | b c x : ℂ | h12 h_fac1 : 14 ≠ 0 | h1 : HasDerivAt (fun x => b) 0 x
+- `rubi_rubi_t_1_algebraic_functions_t_1_3_miscellaneous_t_1_3_1_156` — failed: unsolved goals | case e'_9.e'_5 | b c x : ℂ | h13 h_fac1 : 42 ≠ 0 | h1 : HasDerivAt (fun t => t) 1 x
+- `rubi_rubi_t_1_algebraic_functions_t_1_3_miscellaneous_t_1_3_1_16` — failed: unsolved goals | case e'_9.e'_5 | a b c d e f x : ℂ | h18 : 4 ≠ 0 | h29 h37 h46 : 3 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_3_miscellaneous_t_1_3_1_187` — failed: unsolved goals | case e'_9.e'_5 | b c d x : ℂ | h17 h_fac1 : 8 ≠ 0 | h1 : HasDerivAt (fun x => b) 0 x
+- `rubi_rubi_t_1_algebraic_functions_t_1_3_miscellaneous_t_1_3_1_205` — failed: unsolved goals | case e'_9.e'_5 | a c d x : ℂ | h10 h21 : 3 ≠ 0 | h28 : 6 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_3_miscellaneous_t_1_3_1_31` — failed: unsolved goals | case e'_9.e'_5 | a c d x : ℂ | h67 : 5 ≠ 0 | h101 : 7 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_3_miscellaneous_t_1_3_1_36` — failed: unsolved goals | case e'_9.e'_5 | a d e x : ℂ | h13 : 4 * e ≠ 0 | h20 : 5 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_3_miscellaneous_t_1_3_1_456` — failed: unsolved goals | case e'_9.e'_5 | x : ℂ | h5 h_fac1 : 2 ≠ 0 | h1 : HasDerivAt (fun t => t) 1 x
+- `rubi_rubi_t_1_algebraic_functions_t_1_3_miscellaneous_t_1_3_1_48` — failed: unsolved goals | case e'_9.e'_5 | x : ℂ | h7 : 17 ≠ 0 | h14 : 15 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_3_miscellaneous_t_1_3_1_49` — failed: unsolved goals | case e'_9.e'_5 | x : ℂ | h7 : 13 ≠ 0 | h14 : 11 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_3_miscellaneous_t_1_3_1_54` — failed: unsolved goals | case e'_9.e'_5 | x : ℂ | h7 : 17 ≠ 0 | h19 : 15 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_3_miscellaneous_t_1_3_1_55` — failed: unsolved goals | case e'_9.e'_5 | x : ℂ | h7 : 13 ≠ 0 | h19 : 11 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_3_miscellaneous_t_1_3_1_56` — failed: unsolved goals | case e'_9.e'_5 | x : ℂ | h7 : 9 ≠ 0 | h19 : 7 ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_3_miscellaneous_t_1_3_1_62` — failed: unsolved goals | a b x : ℂ | h13 : 4 * b * (a + b * x) ^ 4 ≠ 0 | h_a : a ≠ 0 | h_b : b ≠ 0
+- `rubi_rubi_t_1_algebraic_functions_t_1_3_miscellaneous_t_1_3_1_64` — failed: unsolved goals | a b x : ℂ | h13 : 14 * b * (a + b * x) ^ 14 ≠ 0 | h_a : a ≠ 0 | h_b : b ≠ 0
+- `rubi_rubi_t_2_exponentials_t_2_3_670` — failed: unsolved goals | case e'_9.e'_5 | x : ℂ | h10 : 3 ≠ 0 | h22 : 9 ≠ 0
+- `rubi_rubi_t_2_exponentials_t_2_3_672` — failed: unsolved goals | x : ℂ | h11 : 2 ≠ 0 | h19 : 3 ≠ 0 | h_fac1 : 2 ≠ 0
+- `rubi_rubi_t_2_exponentials_t_2_3_673` — failed: unsolved goals | x : ℂ | h7 : cexp x + 1 ≠ 0 | h1 : HasDerivAt (fun x => -1) 0 x | h2 : HasDerivAt (fun t => t) 1 x
+- `rubi_rubi_t_4_trig_functions_t_4_1_sine_t_4_1_1_2_416` — failed: unsolved goals | case e'_9.e'_5 | a b c d x : ℂ | h30 : 90 * d ≠ 0 | h68 : 336 * d ≠ 0
+- `rubi_rubi_t_4_trig_functions_t_4_1_sine_t_4_1_1_3_9` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `rubi_rubi_t_4_trig_functions_t_4_1_sine_t_4_1_10_156` — failed: unsolved goals | case e'_9.e'_5 | a b c d e f x : ℂ | h14 : 4 * d ≠ 0 | h33 : f ^ 4 ≠ 0
+- `rubi_rubi_t_4_trig_functions_t_4_1_sine_t_4_1_10_158` — failed: unsolved goals | case e'_9.e'_5 | a b c d e f x : ℂ | h14 : 2 * d ≠ 0 | h32 : f ^ 2 ≠ 0
+- `rubi_rubi_t_4_trig_functions_t_4_1_sine_t_4_1_10_258` — failed: unsolved goals | case e'_9.e'_5 | a c d e f x : ℂ | h6 : a ≠ 0 | h15 : 2 * a ≠ 0
+- `rubi_rubi_t_4_trig_functions_t_4_1_sine_t_4_1_11_41` — failed: unsolved goals | case e'_9.e'_5 | a b c d x : ℂ | h14 : d ≠ 0 | h26 : d ^ 2 ≠ 0
+- `rubi_rubi_t_4_trig_functions_t_4_1_sine_t_4_1_11_49` — failed: unsolved goals | case e'_9.e'_5 | a b c d x : ℂ | h15 : d ≠ 0 | h28 : d ^ 2 ≠ 0
+- `rubi_rubi_t_4_trig_functions_t_4_1_sine_t_4_1_11_79` — failed: unsolved goals | case e'_9.e'_5 | a b c d x : ℂ | h15 : d ≠ 0 | h31 : d ^ 2 ≠ 0
+- `rubi_rubi_t_4_trig_functions_t_4_1_sine_t_4_1_11_80` — failed: unsolved goals | case e'_9.e'_5 | a b c d x : ℂ | h14 : d ≠ 0 | h26 : d ^ 2 ≠ 0
+- `rubi_rubi_t_4_trig_functions_t_4_1_sine_t_4_1_11_81` — failed: unsolved goals | case e'_9.e'_5 | a b c d x : ℂ | h12 h26 : d ≠ 0 | h44 : d ^ 2 ≠ 0
+- `rubi_rubi_t_4_trig_functions_t_4_1_sine_t_4_1_11_9` — failed: unsolved goals | case e'_9.e'_5 | a b c d x : ℂ | h16 : d ≠ 0 | h33 : d ^ 2 ≠ 0
+- `rubi_rubi_t_4_trig_functions_t_4_1_sine_t_4_1_12_106` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h5 : x ≠ 0 | h13 : b * x ^ 2 ≠ 0
+- `rubi_rubi_t_4_trig_functions_t_4_1_sine_t_4_1_12_107` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h5 : x ≠ 0 | h13 : b * x ^ 3 ≠ 0
+- `rubi_rubi_t_4_trig_functions_t_4_1_sine_t_4_1_12_115` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h7 : 8 * x ^ 4 ≠ 0 | h12 h19 : x ≠ 0
+- `rubi_rubi_t_4_trig_functions_t_4_1_sine_t_4_1_2_1_6` — failed: unexpected token 'have'; expected ')', ',' or ':' | .lean-verify/_batch_full3-0336.lean:43:4: error(lean.unknownIdentifier): Unknown identifier `convert`
+- `rubi_rubi_t_4_trig_functions_t_4_1_sine_t_4_1_2_1_650` — failed: unsolved goals | case e'_9.e'_5.e'_5 | a b c d e f x : ℂ | h23 : 2 * f ≠ 0 | h33 : 2 ≠ 0
+- `rubi_rubi_t_4_trig_functions_t_4_1_sine_t_4_1_2_1_671` — failed: unsolved goals | B a b x : ℂ | h6 h_b : b ≠ 0 | h1 : HasDerivAt (fun x => B) 0 x | h2 : HasDerivAt (fun t => t) 1 x
+- `rubi_rubi_t_4_trig_functions_t_4_1_sine_t_4_1_2_2_404` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `rubi_rubi_t_4_trig_functions_t_4_1_sine_t_4_1_2_2_416` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `rubi_rubi_t_4_trig_functions_t_4_1_sine_t_4_1_3_1_260` — failed: unsolved goals | case e'_9.e'_5.e'_5 | A B a c d e f x : ℂ | h37 : f * (a * sin (e + f * x) + a) ≠ 0 | h84 : 6 * a * f ≠ 0
+- `rubi_rubi_t_4_trig_functions_t_4_1_sine_t_4_1_3_1_261` — failed: unsolved goals | case e'_9.e'_5.e'_5 | A B a c d e f x : ℂ | h37 : f * (a * sin (e + f * x) + a) ≠ 0 | h68 : 2 * a * f ≠ 0
+- `rubi_rubi_t_4_trig_functions_t_4_1_sine_t_4_1_7_68` — failed: unsolved goals | case e'_9.e'_5 | a b c d x : ℂ | h22 : 4 * d ≠ 0 | h27 : 2 ≠ 0
+- `rubi_rubi_t_4_trig_functions_t_4_2_cosine_t_4_2_1_2_10` — failed: unexpected token 'have'; expected ')', ',' or ':' | .lean-verify/_batch_full3-0533.lean:640:4: error(lean.unknownIdentifier): Unknown identifier `convert`
+- `rubi_rubi_t_4_trig_functions_t_4_2_cosine_t_4_2_10_11` — failed: unsolved goals | case e'_9.e'_5 | a b c d x : ℂ | h6 : 2 ≠ 0 | h13 : 4 ≠ 0
+- `rubi_rubi_t_4_trig_functions_t_4_2_cosine_t_4_2_2_1_415` — failed: unsolved goals | case e'_9.e'_5 | a b c d x : ℂ | h15 : d ≠ 0 | h36 : 2 * d ≠ 0
+- `rubi_rubi_t_4_trig_functions_t_4_2_cosine_t_4_2_2_1_431` — failed: unsolved goals | case e'_9.e'_5 | a b c d x : ℂ | h28 : 30 * b * d ≠ 0 | h65 : 120 * b * d ≠ 0
+- `rubi_rubi_t_4_trig_functions_t_4_2_cosine_t_4_2_3_1_214` — failed: unsolved goals | case e'_9.e'_5 | A B a b c d x : ℂ | h23 : 3 * d ≠ 0 | h30 h36 : 2 ≠ 0
+- `rubi_rubi_t_4_trig_functions_t_4_2_cosine_t_4_2_3_1_215` — failed: unsolved goals | case e'_9.e'_5.e'_5 | A B a b c d x : ℂ | h22 : 2 * d ≠ 0 | h32 : 2 ≠ 0
+- `rubi_rubi_t_4_trig_functions_t_4_2_cosine_t_4_2_3_1_223` — failed: unsolved goals | case e'_9.e'_5 | A B a b c d x : ℂ | h25 : 3 * d ≠ 0 | h57 : 6 * d ≠ 0
+- `rubi_rubi_t_4_trig_functions_t_4_2_cosine_t_4_2_3_1_279` — failed: unsolved goals | B a b c d x : ℂ | hc : sin (d * x + c) ^ 2 + cos (d * x + c) ^ 2 = 1 | hI : I ^ 2 = -1 | ⊢ B - B * sin (c + d * x) ^ 2 =
+- `rubi_rubi_t_4_trig_functions_t_4_2_cosine_t_4_2_4_1_8` — failed: unsolved goals | case e'_9.e'_5.e'_5.e'_2 | A C c d x : ℂ | h21 : 8 * d ≠ 0 | h33 : 128 ≠ 0
+- `rubi_rubi_t_4_trig_functions_t_4_2_cosine_t_4_2_4_2_355` — failed: unsolved goals | case e'_9.e'_5 | A B C a c d x : ℂ | h44 : 15 * d * (a ^ 3 * cos (c + d * x) + a ^ 3) ≠ 0 | h81 : 5 * d * (a * cos (c + d * x) + a) ^ 3 ≠ 0
+- `rubi_rubi_t_4_trig_functions_t_4_2_cosine_t_4_2_4_2_55` — failed: unsolved goals | case e'_9.e'_5.e'_5.e'_2 | A C a c d x : ℂ | h36 : 5 * d * (a * cos (c + d * x) + a) ^ 3 ≠ 0 | h76 : 3 * d * (a ^ 3 * cos (c + d * x) + a ^ 3) ≠ 0
+- `rubi_rubi_t_4_trig_functions_t_4_2_cosine_t_4_2_4_2_56` — failed: unsolved goals | case e'_9.e'_5.e'_5.e'_2 | A C a c d x : ℂ | h36 : 5 * d * (a * cos (c + d * x) + a) ^ 3 ≠ 0 | h76 : 15 * d * (a ^ 3 * cos (c + d * x) + a ^ 3) ≠ 0
+- `rubi_rubi_t_4_trig_functions_t_4_2_cosine_t_4_2_4_2_64` — failed: unsolved goals | case e'_9.e'_5.e'_5.e'_2 | A C a c d x : ℂ | h37 : 5 * a * d * (a * cos (c + d * x) + a) ^ 3 ≠ 0 | h72 : 7 * d * (a * cos (c + d * x) + a) ^ 4 ≠ 0
+- `rubi_rubi_t_4_trig_functions_t_4_2_cosine_t_4_2_4_2_943` — failed: unsolved goals | case e'_9.e'_5 | A B C a b c d x : ℂ | h33 : 5 * d ≠ 0 | h66 : 20 * d ≠ 0
+- `rubi_rubi_t_4_trig_functions_t_4_2_cosine_t_4_2_7_3` — failed: unexpected token 'have'; expected ')', ',' or ':' | .lean-verify/_batch_full3-0220.lean:523:4: error(lean.unknownIdentifier): Unknown identifier `convert`
+- `rubi_rubi_t_4_trig_functions_t_4_3_tangent_t_4_3_1_2_88` — timeout: (deterministic) timeout at `whnf`, maximum number of heartbeats (4000000) has been reached
+- `rubi_rubi_t_4_trig_functions_t_4_3_tangent_t_4_3_3_1_45` — failed: unsolved goals | case e'_9.e'_5.e'_5 | A B a c d x : ℂ | h26 : cos (c + d * x) ≠ 0 | h33 : 4 * d * (I * a * (sin (c + d * x) / cos (c + d * x)) + a) ^ 2 ≠ 0
+- `rubi_rubi_t_4_trig_functions_t_4_3_tangent_t_4_3_3_1_711` — failed: unsolved goals | case e'_9.e'_5.e'_5.e'_2 | A B a c e f x : ℂ | h23 : cos (e + f * x) ≠ 0 | h28 : 4 * a * c ^ 2 * f * (sin (e + f * x) / cos (e + f * x) + I) ≠ 0
+- `rubi_rubi_t_4_trig_functions_t_4_3_tangent_t_4_3_7_190` — timeout: (deterministic) timeout at `whnf`, maximum number of heartbeats (4000000) has been reached
+- `rubi_rubi_t_4_trig_functions_t_4_3_tangent_t_4_3_7_448` — failed: unsolved goals | case e'_9.e'_5 | a b c d x : ℂ | h8 : 16 ≠ 0 | h14 : 8 ≠ 0
+- `rubi_rubi_t_4_trig_functions_t_4_7_miscellaneous_t_4_7_1_4` — failed: unsolved goals | a b x : ℂ | h14 : 7 * b ≠ 0 | h28 : 5 * b ≠ 0 | h_b : b ≠ 0
+- `rubi_rubi_t_4_trig_functions_t_4_7_miscellaneous_t_4_7_2_73` — timeout: (deterministic) timeout at `whnf`, maximum number of heartbeats (4000000) has been reached
+- `rubi_rubi_t_4_trig_functions_t_4_7_miscellaneous_t_4_7_7_209` — failed: unsolved goals | c d x : ℂ | hc : sin x ^ 2 + cos x ^ 2 = 1 | hI : I ^ 2 = -1 | ⊢ c - d * sin x = c ^ 2 * (c + d * sin x)⁻¹ - d ^ 2 * (c + d * sin x)⁻¹ + d ^ 2 * (c + d * sin x)⁻¹ * cos x ^ 2
+- `rubi_rubi_t_4_trig_functions_t_4_7_miscellaneous_t_4_7_7_820` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `rubi_rubi_t_4_trig_functions_t_4_7_miscellaneous_t_4_7_7_891` — failed: unsolved goals | case e'_9.e'_5 | x : ℂ | h5 h12 h17 h23 : x ≠ 0 | h29 : x ^ 2 ≠ 0
+- `rubi_rubi_t_4_trig_functions_t_4_7_miscellaneous_t_4_7_7_893` — failed: unsolved goals | case e'_9.e'_5 | x : ℂ | h7 h13 h20 : 4 ≠ 0 | h46 : 16 ≠ 0
+- `rubi_rubi_t_4_trig_functions_t_4_7_miscellaneous_t_4_7_7_904` — failed: unsolved goals | case e'_9.e'_5 | a b c x : ℂ | h_cos : cos x ≠ 0 | h_sin : sin x ≠ 0
+- `rubi_rubi_t_6_hyperbolic_functions_t_6_1_hyperbolic_sine_t_6_1_1_0` — timeout: (deterministic) timeout at `whnf`, maximum number of heartbeats (4000000) has been reached
+- `rubi_rubi_t_6_hyperbolic_functions_t_6_1_hyperbolic_sine_t_6_1_1_10` — failed: unsolved goals | case e'_9.e'_5 | a b c d x : ℂ | h7 : 2 ≠ 0 | h14 : 4 ≠ 0
+- `rubi_rubi_t_6_hyperbolic_functions_t_6_1_hyperbolic_sine_t_6_1_1_158` — unknown: нет вывода #print axioms (таймаут или теорема не объявлена)
+- `rubi_rubi_t_6_hyperbolic_functions_t_6_1_hyperbolic_sine_t_6_1_1_258` — failed: unsolved goals | a c d e f x : ℂ | h33 : a * d ≠ 0 | h59 : a * d ^ 2 ≠ 0 | h85 : a * d ^ 3 ≠ 0
+- `rubi_rubi_t_6_hyperbolic_functions_t_6_1_hyperbolic_sine_t_6_1_1_259` — failed: unsolved goals | a c d e f x : ℂ | h33 : a * d ≠ 0 | h58 : a * d ^ 2 ≠ 0 | h78 : a * d ^ 3 ≠ 0
+- `rubi_rubi_t_6_hyperbolic_functions_t_6_1_hyperbolic_sine_t_6_1_3_34` — failed: unsolved goals | case e'_9.e'_5 | a b x : ℂ | h5 : x ≠ 0 | h14 : b * x ^ 2 ≠ 0
+- `rubi_rubi_t_6_hyperbolic_functions_t_6_1_hyperbolic_sine_t_6_1_5_119` — failed: unsolved goals | A B x : ℂ | h_sinh : sinh x ≠ 0 | h_fac1 : 3 ≠ 0 | h1 : HasDerivAt (fun x => A) 0 x
+- `rubi_rubi_t_6_hyperbolic_functions_t_6_1_hyperbolic_sine_t_6_1_5_133` — failed: unsolved goals | B a b x : ℂ | h6 h_b : b ≠ 0 | h1 : HasDerivAt (fun x => B) 0 x | h2 : HasDerivAt (fun t => t) 1 x
+- `rubi_rubi_t_6_hyperbolic_functions_t_6_1_hyperbolic_sine_t_6_1_5_308` — failed: unsolved goals | x : ℂ | h7 : 20 ≠ 0 | h12 : 2 ≠ 0 | h20 : 12 ≠ 0
+- `rubi_rubi_t_6_hyperbolic_functions_t_6_1_hyperbolic_sine_t_6_1_5_309` — failed: unsolved goals | x : ℂ | h7 : 6 ≠ 0 | h13 : 2 ≠ 0 | h_fac1 : 6 ≠ 0
+- `rubi_rubi_t_6_hyperbolic_functions_t_6_1_hyperbolic_sine_t_6_1_5_316` — failed: unsolved goals | x : ℂ | h7 : 36 ≠ 0 | h12 : 2 ≠ 0 | h20 : 28 ≠ 0
+- `rubi_rubi_t_6_hyperbolic_functions_t_6_1_hyperbolic_sine_t_6_1_5_317` — failed: unsolved goals | x : ℂ | h7 : 10 ≠ 0 | h14 : 6 ≠ 0 | h_fac1 : 10 ≠ 0
+- `rubi_rubi_t_6_hyperbolic_functions_t_6_1_hyperbolic_sine_t_6_1_5_364` — failed: unsolved goals | case e'_9.e'_5 | x : ℂ | h5 : 3 ≠ 0 | h16 h25 : 2 ≠ 0
+- `rubi_rubi_t_6_hyperbolic_functions_t_6_1_hyperbolic_sine_t_6_1_5_49` — failed: unsolved goals | x : ℂ | h_sinh : sinh x ≠ 0 | h_fac1 : 3 ≠ 0 | h1 : HasDerivAt (fun t => t) 1 x
+- `rubi_rubi_t_6_hyperbolic_functions_t_6_1_hyperbolic_sine_t_6_1_5_62` — failed: unsolved goals | c d x : ℂ | h_c : c ≠ 0 | h_d : d ≠ 0 | h_sinh : sinh (d * x + c) ≠ 0
+- `rubi_rubi_t_6_hyperbolic_functions_t_6_1_hyperbolic_sine_t_6_1_7_12` — failed: unsolved goals | case e'_9.e'_5 | a b c d x : ℂ | h22 : 4 * d ≠ 0 | h50 : 8 * d ≠ 0
+- `rubi_rubi_t_6_hyperbolic_functions_t_6_1_hyperbolic_sine_t_6_1_7_158` — timeout: (deterministic) timeout at `whnf`, maximum number of heartbeats (4000000) has been reached
+- `rubi_rubi_t_6_hyperbolic_functions_t_6_1_hyperbolic_sine_t_6_1_7_159` — timeout: (deterministic) timeout at `whnf`, maximum number of heartbeats (4000000) has been reached
+- `rubi_rubi_t_6_hyperbolic_functions_t_6_2_hyperbolic_cosine_t_6_2_2_0` — failed: unsolved goals | case e'_9.e'_5 | a b c d x : ℂ | h14 : d ≠ 0 | h31 : d ^ 2 ≠ 0
+- `rubi_rubi_t_6_hyperbolic_functions_t_6_2_hyperbolic_cosine_t_6_2_2_1` — failed: unsolved goals | case e'_9.e'_5 | a b c d x : ℂ | h14 : d ≠ 0 | h30 : d ^ 2 ≠ 0
+- `rubi_rubi_t_6_hyperbolic_functions_t_6_2_hyperbolic_cosine_t_6_2_2_10` — failed: unsolved goals | case e'_9.e'_5 | a b c d x : ℂ | h14 : d ≠ 0 | h27 : d ^ 2 ≠ 0
+- `rubi_rubi_t_6_hyperbolic_functions_t_6_2_hyperbolic_cosine_t_6_2_2_42` — failed: unsolved goals | case e'_9.e'_5 | a b c d x : ℂ | h11 h25 : d ≠ 0 | h42 : d ^ 2 ≠ 0
+- `rubi_rubi_t_6_hyperbolic_functions_t_6_2_hyperbolic_cosine_t_6_2_2_50` — failed: unsolved goals | case e'_9.e'_5 | a b c d x : ℂ | h12 h30 : d ≠ 0 | h49 : d ^ 2 ≠ 0
+- `rubi_rubi_t_6_hyperbolic_functions_t_6_2_hyperbolic_cosine_t_6_2_5_141` — failed: unsolved goals | x : ℂ | h_sinh : sinh x ≠ 0 | h1 : HasDerivAt (fun t => t) 1 x | h2 : HasDerivAt (fun x => 2) 0 x
+- `rubi_rubi_t_6_hyperbolic_functions_t_6_2_hyperbolic_cosine_t_6_2_5_25` — failed: unsolved goals | a x : ℂ | h5 h10 : a ≠ 0 | h_a : a ≠ 0 | h_sinh : sinh x ≠ 0
+- `rubi_rubi_t_6_hyperbolic_functions_t_6_2_hyperbolic_cosine_t_6_2_5_95` — failed: unsolved goals | A B x : ℂ | h_sinh : sinh x ≠ 0 | h_fac1 : 7 ≠ 0 | h_fac2 : 35 ≠ 0
+- `rubi_rubi_t_6_hyperbolic_functions_t_6_7_miscellaneous_t_6_7_1_169` — failed: unsolved goals | case e'_9.e'_5.e'_5.e'_2 | a b c d x : ℂ | h4 : 4 ≠ 0 | h31 : 16 * b + 16 * d ≠ 0
+- `rubi_rubi_t_6_hyperbolic_functions_t_6_7_miscellaneous_t_6_7_1_776` — failed: unsolved goals | x : ℂ | h4 h9 h15 : 2 ≠ 0 | h_sinh : sinh x ≠ 0 | h_fac1 : 2 ≠ 0
