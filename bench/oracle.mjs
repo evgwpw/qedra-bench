@@ -619,13 +619,25 @@ async function exactDiff(lisp, F, f, variable, xVal, values, params, timeoutMs) 
 // точка u* = 2·atan(t) с рациональным t ≈ tan(u(x)/2) (шаг 1e-4, рядом с судимой точкой): sin u* = 2t/(1+t²), cos u* = (1−t²)/(1+t²) —
 // рациональны, и D − f в u* считается точно. 'zero — ровно 0; 'nonzero — рациональное ≠ 0 (F′ ≠ f в вещественной точке u*);
 // иначе (несколько аргументов, x вне sin/cos/tan/…, полюс, иррациональный остаток) — 'unknown.
+// ORACLE.TRIGSHIFT (r217, 4.5.2.1/9, /18, /19): аргументы, отличающиеся от u на k·π/2 (u + π/2 у ответа через
+// cos(e + π/2 + f·x)), — тот же u: sin(u + n·π/2), cos(u + n·π/2) — точные повороты (±s, ±c). Иначе tr-args видел два
+// аргумента ('many) и точная проверка не решалась у ответа, верного (совпадает с эталоном), но с устранимыми
+// особенностями cos(u + π/2)⁻⁹ − tan⁹: в double у u ≈ π сокращение 1e37 → расхождение, вердикт UNVERIFIED.
 const TRIG_RAT_LISP = `(letrec ((tr-heads '(sin cos tan cot sec csc)) `
+  + `(tr-split (lambda (w) (if (and (pair? w) (equal? (car w) '+)) `
+  + `(let ((pis (filter (lambda (a) (or (equal? a 'pi) (and (pair? a) (equal? (car a) '*) (= (length a) 3) (number? (cadr a)) (equal? (caddr a) 'pi)))) (cdr w)))) `
+  + `(if (= (length pis) 1) (let* ((p (car pis)) (n2 (* 2 (if (equal? p 'pi) 1 (cadr p))))) `
+  + `(if (integer? n2) (let ((rest (filter (lambda (a) (not (equal? a p))) (cdr w)))) `
+  + `(cons (if (= (length rest) 1) (car rest) (cons '+ rest)) (mod (+ (mod n2 4) 4) 4))) (cons w 0))) (cons w 0))) (cons w 0)))) `
   + `(tr-args (lambda (e acc) (cond ((not (pair? e)) acc) `
-  + `((and (member? (car e) tr-heads) (= (length e) 2) (contains-sym? (cadr e) VAR)) (if (member? (cadr e) acc) acc (cons (cadr e) acc))) `
+  + `((and (member? (car e) tr-heads) (= (length e) 2) (contains-sym? (cadr e) VAR)) (let ((b (car (tr-split (cadr e))))) (if (member? b acc) acc (cons b acc)))) `
   + `(else (foldl (lambda (a s) (tr-args s a)) acc (cdr e)))))) `
   + `(tr-rep (lambda (e u s c) (cond ((not (pair? e)) e) `
-  + `((and (member? (car e) tr-heads) (= (length e) 2) (equal? (cadr e) u)) `
-  + `(cond ((equal? (car e) 'sin) s) ((equal? (car e) 'cos) c) ((equal? (car e) 'tan) (/ s c)) ((equal? (car e) 'cot) (/ c s)) ((equal? (car e) 'sec) (/ 1 c)) (else (/ 1 s)))) `
+  + `((and (member? (car e) tr-heads) (= (length e) 2) (equal? (car (tr-split (cadr e))) u)) `
+  + `(let* ((n (cdr (tr-split (cadr e)))) `
+  + `(s1 (cond ((= n 0) s) ((= n 1) c) ((= n 2) (- 0 s)) (else (- 0 c)))) `
+  + `(c1 (cond ((= n 0) c) ((= n 1) (- 0 s)) ((= n 2) (- 0 c)) (else s)))) `
+  + `(cond ((equal? (car e) 'sin) s1) ((equal? (car e) 'cos) c1) ((equal? (car e) 'tan) (/ s1 c1)) ((equal? (car e) 'cot) (/ c1 s1)) ((equal? (car e) 'sec) (/ 1 c1)) (else (/ 1 s1))))) `
   + `(else (map (lambda (a) (tr-rep a u s c)) e))))))`;
 async function trigRatDiff(lisp, F, f, variable, xVal, values, params, timeoutMs) {
   const xr = decimalToFraction(xVal);
