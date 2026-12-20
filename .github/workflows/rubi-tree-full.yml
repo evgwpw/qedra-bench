@@ -126,9 +126,13 @@ jobs:
           out=tree-s${{ matrix.shard }}.tsv
           : > "$out"
           : > fail-s${{ matrix.shard }}.txt
+          t0=$(date +%s)
           for f in batches/b*.run.lisp; do
             # пачка — свой процесс и свой предел (100 задач × (дерево + проверка) с запасом)
+            n0=$(wc -l < "$out")
             timeout 2400 dotnet src/Lisp.Host/bin/Release/net10.0/Lisp.dll "$f" >> "$out" || echo "$f exit $?" >> fail-s${{ matrix.shard }}.txt
+            # прогресс в живом логе шага: сколько строк дала пачка, всего, время с начала
+            echo "пачка $(basename "$f" .run.lisp): +$(( $(wc -l < "$out") - n0 )) строк, всего $(wc -l < "$out") из $(cat expected.txt), $(( $(date +%s) - t0 )) с"
           done
           echo "строк $(wc -l < "$out") из $(cat expected.txt); упавших пачек $(wc -l < fail-s${{ matrix.shard }}.txt)"
           cat fail-s${{ matrix.shard }}.txt
