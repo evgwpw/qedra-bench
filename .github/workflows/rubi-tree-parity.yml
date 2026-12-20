@@ -1,0 +1,114 @@
+# Workflow для репозитория evgwpw/qedra-bench (публичный — там Actions работают;
+# в приватном evgwpw/lisp джобы не стартуют вовсе: 0 шагов, пустой runner).
+#
+# Кладётся в qedra-bench как .github/workflows/rubi-tree-parity.yml.
+# Требуется секрет репозитория LISP_TOKEN — PAT с правом чтения приватного evgwpw/lisp.
+#
+# GitHub даёт не больше 20 одновременных джобов, поэтому шардов ровно 20: один шард
+# берёт свою долю от ОБОИХ подразделов (склейка списков), иначе матрикс 2×20 шёл бы
+# двумя волнами и половина ждала.
+name: rubi-tree-parity
+
+"on":
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Ветка или коммит в evgwpw/lisp
+        default: rubi/rubi5
+        required: true
+      shards:
+        description: Шардов всего (не больше 20 — столько джобов даёт GitHub)
+        default: "20"
+        required: true
+      timeout_s:
+        description: Бюджет на одну задачу, секунд
+        default: "20"
+        required: true
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.gen.outputs.shards }}
+    steps:
+      - id: gen
+        env:
+          N: ${{ inputs.shards }}
+        run: echo "shards=$(node -e 'console.log(JSON.stringify(Array.from({length:+process.env.N},(_,i)=>String(i))))')" >> "$GITHUB_OUTPUT"
+
+  parity:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: evgwpw/lisp
+          ref: ${{ inputs.ref }}
+          token: ${{ secrets.LISP_TOKEN }}
+          path: lisp
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Build interpreter
+        working-directory: lisp
+        run: dotnet build src/Lisp.Host -c Debug
+
+      # Шард = своя доля от склейки двух наборов; id задач начинаются с подраздела,
+      # поэтому сводка потом делится по подразделам.
+      - name: Run shard ${{ matrix.shard }}
+        working-directory: lisp
+        run: |
+          set -o pipefail
+          cat > shard-run.lisp <<EOF
+          (load "lib/rubi/tree/corpus/t_1_2_1_2.tasks.lisp")
+          (define tasks-a tasks)
+          (load "lib/rubi/tree/corpus/t_1_2_1_3.tasks.lisp")
+          (load "lib/rubi/tree/tools/shard.lisp")
+          (define tasks (rt-slice (append tasks-a tasks) ${{ matrix.shard }} ${{ inputs.shards }}))
+          (define rt-limit-s ${{ inputs.timeout_s }})
+          (load "lib/rubi/tree/tools/run-tasks.lisp")
+          EOF
+          log="parity-s${{ matrix.shard }}.log"
+          dotnet src/Lisp.Host/bin/Debug/net10.0/Lisp.dll shard-run.lisp | tee "$log" | tail -3
+          grep -qE '^итого ' "$log" || { echo "шард не дал строки итога"; exit 1; }
+
+      - name: Upload log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: parity-s${{ matrix.shard }}
+          path: lisp/parity-s${{ matrix.shard }}.log
+
+  merge:
+    needs: [plan, parity]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: evgwpw/lisp
+          ref: ${{ inputs.ref }}
+          token: ${{ secrets.LISP_TOKEN }}
+          path: lisp
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: logs
+          merge-multiple: true
+
+      # Приёмка: ни одного неподтверждённого ответа. Отказы и таймауты допустимы.
+      # pipefail обязателен: без него статус tee скрывает провал сумматора.
+      - name: Sum and check
+        working-directory: lisp
+        run: |
+          set -o pipefail
+          node lib/rubi/tree/tools/sum-parity.mjs ../logs | tee sum.log
+          grep -E '^(итого|  t_)' sum.log >> "$GITHUB_STEP_SUMMARY" || true
+          if grep -Eq 'bad [1-9]' sum.log; then echo "есть неподтверждённые ответы"; exit 1; fi

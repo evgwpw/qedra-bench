@@ -1,0 +1,198 @@
+# Полный корпус для дерева правил (ветка rubi/rubi5 репозитория evgwpw/lisp): все задачи корпуса с полным ответом
+# источника (rubi = full), 20 осколков по остатку индекса. Прогонщик — как run-sample.lisp ветки (вердикты ok/bad/err/ref/to),
+# но проверка ответа тоже под часами (иначе одна задача может повесить осколок).
+# Результат: results/tree-<дата>-<sha>-t<бюджет>-r<номер>/tree.tsv и SUMMARY.md (по главам).
+# Требуется секрет LISP_TOKEN (чтение приватного evgwpw/lisp).
+name: rubi-tree-full
+
+"on":
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Ветка или коммит в evgwpw/lisp
+        default: rubi/rubi5
+        required: true
+      shards:
+        description: Осколков (не больше 20)
+        default: "20"
+        required: true
+      budget_s:
+        description: Бюджет дерева на задачу, секунд (как в выборке 624)
+        default: "3"
+        required: true
+      check_s:
+        description: Бюджет проверки ответа, секунд
+        default: "20"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.gen.outputs.shards }}
+    steps:
+      - id: gen
+        env:
+          N: ${{ inputs.shards }}
+        run: echo "shards=$(node -e 'console.log(JSON.stringify(Array.from({length:+process.env.N},(_,i)=>String(i))))')" >> "$GITHUB_OUTPUT"
+
+  run:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: evgwpw/lisp
+          ref: ${{ inputs.ref }}
+          token: ${{ secrets.LISP_TOKEN }}
+          path: lisp
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Build interpreter
+        working-directory: lisp
+        run: dotnet build src/Lisp.Host -c Release
+
+      - name: Shard tasks
+        working-directory: lisp
+        env:
+          SHARD: ${{ matrix.shard }}
+          N: ${{ inputs.shards }}
+          BATCH: "100"
+        run: |
+          cat > mk-shard.mjs <<'EOF'
+          import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib';
+          const dir = 'research/rubi/corpus-lisp', shard = +process.env.SHARD, n = +process.env.N;
+          const files = fs.readdirSync(dir).filter(f => /^t_\d+_.*\.jsonl\.gz$/.test(f)).sort();
+          const out = []; let k = 0;
+          for (const f of files) {
+            const rows = zlib.gunzipSync(fs.readFileSync(path.join(dir, f))).toString('utf8').split(/\r?\n/).filter(Boolean)
+              .map(l => JSON.parse(l)).filter(r => r.rubi === 'full' && typeof r.u === 'string' && r.u.trim());
+            for (const r of rows) { if (k++ % n === shard) out.push(`  ("${r.id}" ${r.u} ${r.F ?? '#f'})`); }
+          }
+          // пачки по BATCH задач: каждая — отдельный процесс (падение теряет не больше пачки, состояние чистое)
+          const B = +process.env.BATCH; fs.mkdirSync('batches', { recursive: true }); let nb = 0;
+          for (let i = 0; i < out.length; i += B, nb++) {
+            const tag = String(nb).padStart(3, '0');
+            fs.writeFileSync(`batches/b${tag}.tasks.lisp`, "(define tree-sample\n  '(\n" + out.slice(i, i + B).join('\n') + "\n  ))\n");
+            fs.writeFileSync(`batches/b${tag}.run.lisp`,
+              '(load "lib/rubi/tree/load-all.lisp")\n(load "lib/specfun.lisp")\n(load "lib/rubi/tree/check.lisp")\n' +
+              `(load "batches/b${tag}.tasks.lisp")\n(load "runner.lisp")\n`);
+          }
+          fs.writeFileSync('expected.txt', String(out.length));
+          console.log(`всего full ${k}, в осколке ${out.length}, пачек ${nb}`);
+          EOF
+          node mk-shard.mjs
+
+      - name: Run shard ${{ matrix.shard }}
+        working-directory: lisp
+        run: |
+          cat > runner.lisp <<EOF
+          (define tree-budget ${{ inputs.budget_s }})
+          (define check-budget ${{ inputs.check_s }})
+          (define (tree-run-row t)
+            (let* ((id (car t)) (u (cadr t)) (t0 (clock-us))
+                   (w (call-with-time-limit tree-budget (lambda () (tree-integrate u 'x))))
+                   (st (car w))
+                   (r (if (pair? (cdr w)) (nth w 1) #f))
+                   (verdict
+                    (cond ((equal? st 'timeout) "to")
+                          ((not r) "ref")
+                          (else
+                           (let ((cw (call-with-time-limit check-budget
+                                       (lambda ()
+                                         (let* ((v (try (tree-check r u 'x) (lambda (e) 'err)))
+                                                (a (if (equal? v #t) (try (tree-check-answer r (caddr t) 'x) (lambda (e) 'err)) #f)))
+                                           (cond ((equal? v #f) "bad")
+                                                 ((not (equal? v #t)) "err")
+                                                 ((equal? a #t) "ok")
+                                                 ((equal? a #f) "bad")
+                                                 (else "err")))))))
+                             (if (equal? (car cw) 'timeout) "cto" (cadr cw))))))
+                   (ms (quotient (- (clock-us) t0) 1000)))
+              (display id) (display "\t") (display verdict) (display "\t") (display (to-string ms)) (newline)))
+          (for-each (lambda (t) (try (tree-run-row t) (lambda (e) (display (car t)) (display "\terr\t0") (newline)))) tree-sample)
+          EOF
+          out=tree-s${{ matrix.shard }}.tsv
+          : > "$out"
+          : > fail-s${{ matrix.shard }}.txt
+          for f in batches/b*.run.lisp; do
+            # пачка — свой процесс и свой предел (100 задач × (дерево + проверка) с запасом)
+            timeout 2400 dotnet src/Lisp.Host/bin/Release/net10.0/Lisp.dll "$f" >> "$out" || echo "$f exit $?" >> fail-s${{ matrix.shard }}.txt
+          done
+          echo "строк $(wc -l < "$out") из $(cat expected.txt); упавших пачек $(wc -l < fail-s${{ matrix.shard }}.txt)"
+          cat fail-s${{ matrix.shard }}.txt
+          if grep -q "ОШИБКА" "$out"; then grep -m3 "ОШИБКА" "$out"; fi
+          # громкий отказ: ошибка загрузки — не «успешный» пустой осколок
+          test "$(grep -cP '\t(ok|bad|err|ref|to|cto)\t' "$out")" -ge 10
+
+      - name: Upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tree-s${{ matrix.shard }}
+          path: |
+            lisp/tree-s${{ matrix.shard }}.tsv
+            lisp/fail-s${{ matrix.shard }}.txt
+
+  merge:
+    needs: [plan, run]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/checkout@v4
+        with:
+          repository: evgwpw/lisp
+          ref: ${{ inputs.ref }}
+          token: ${{ secrets.LISP_TOKEN }}
+          path: lisp-src
+          sparse-checkout: README.md
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Merge
+        run: |
+          sha=$(git -C lisp-src rev-parse --short HEAD)
+          dir="results/tree-$(date -u +%Y-%m-%d)-${sha}-t${{ inputs.budget_s }}-r${{ github.run_number }}"
+          mkdir -p "$dir"
+          cat artifacts/tree-s*.tsv | grep -P '^\S+\t(ok|bad|err|ref|to|cto)\t\d+$' | sort > "$dir/tree.tsv"
+          cat artifacts/fail-s*.txt > "$dir/failed-batches.txt" 2>/dev/null || true
+          echo "строк $(wc -l < "$dir/tree.tsv") из 61997 (rubi = full); упавших пачек $(wc -l < "$dir/failed-batches.txt")" | tee -a "$GITHUB_STEP_SUMMARY"
+          cat > sum.mjs <<'EOF'
+          import fs from 'node:fs';
+          const [file, out, ref] = process.argv.slice(2);
+          const rows = fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map(l => l.split('\t'));
+          const by = new Map(), V = ['ok', 'bad', 'err', 'ref', 'to', 'cto'];
+          for (const [id, v] of rows) {
+            const ch = id.split('/').find(s => /^t_\d+_/.test(s))?.replace(/^(t_\d+)_.*/, '$1') ?? '?';
+            for (const k of [ch, 'итого']) { const s = by.get(k) ?? Object.fromEntries(V.map(x => [x, 0])); s[v]++; by.set(k, s); }
+          }
+          const lines = [`# Дерево правил: полный корпус (rubi = full), ref ${ref}`, '', '| глава | задач | ' + V.join(' | ') + ' | ok % |', '|---|---:|' + V.map(() => '---:').join('|') + '|---:|'];
+          for (const [k, s] of [...by].sort()) { const n = V.reduce((a, x) => a + s[x], 0); lines.push(`| ${k} | ${n} | ` + V.map(x => s[x]).join(' | ') + ` | ${(100 * s.ok / n).toFixed(1)} |`); }
+          fs.writeFileSync(out, lines.join('\n') + '\n'); console.log(lines.join('\n'));
+          EOF
+          node sum.mjs "$dir/tree.tsv" "$dir/SUMMARY.md" "${{ inputs.ref }} ($sha)" | tee -a "$GITHUB_STEP_SUMMARY"
+          git config user.name "Evgeniy Veprikov"
+          git config user.email "10131262+evgwpw@users.noreply.github.com"
+          git add results
+          git commit -m "Tree results for ${sha} (budget ${{ inputs.budget_s }} s, run ${{ github.run_number }})" || echo "no changes"
+          git pull --rebase origin main
+          git push

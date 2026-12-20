@@ -1,0 +1,164 @@
+name: bench
+
+"on":
+  workflow_dispatch:
+    inputs:
+      qedra_ref:
+        description: Qedra git ref to build
+        default: master
+        required: true
+      corpus_ref:
+        description: integration-test-suites commit
+        default: 871364f2923d6684d45470a91d7584ca162d0723
+        required: true
+      suites:
+        description: Comma-separated suite names
+        default: independent,mit_bee_official,mit_bee,blake,hebisch,rubi
+        required: true
+      timeout_s:
+        description: Per-task budget, seconds
+        default: "5"
+        required: true
+      rubi_sample:
+        description: Percent of rubi tasks
+        default: "10"
+        required: true
+      rubi_ids_prefix:
+        description: "Подглавы rubi через запятую (например t_1_1_1,t_4_1); пусто — обычная выборка"
+        default: ""
+        required: false
+      fn:
+        description: "Интегратор для неопределённых интегралов: integrate | integrate_rubi"
+        default: integrate
+        required: false
+      rubi_trace:
+        description: "1 — для отказных (UNKNOWN/TIMEOUT) задач fn=integrate_rubi вторая попытка с журналом Rubi (задача 25 с, движок 20 с), артефакт trace-<осколок>.tsv.gz; вердикт не меняется"
+        default: "0"
+        required: false
+      ids_file:
+        description: "Файл id задач в этом репозитории (например bench/ids/unsolved-t_4_trig_functions.txt); пусто — все"
+        default: ""
+        required: false
+      shards:
+        description: Matrix size
+        default: "20"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.gen.outputs.shards }}
+    steps:
+      - id: gen
+        env:
+          N: ${{ inputs.shards }}
+        run: echo "shards=$(node -e 'console.log(JSON.stringify(Array.from({length:+process.env.N},(_,i)=>String(i))))')" >> "$GITHUB_OUTPUT"
+
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.sha.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: evgwpw/Qedra
+          ref: ${{ inputs.qedra_ref }}
+          path: qedra
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Publish Qedra (linux-x64, self-contained)
+        working-directory: qedra
+        run: dotnet publish src/Lisp.Host/Lisp.Host.fsproj -c Release -r linux-x64 --self-contained true -o out -nologo -p:DebugType=None -p:DebugSymbols=false
+
+      - id: sha
+        run: echo "sha=$(git -C qedra rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qedra
+          path: qedra/out
+
+  bench:
+    needs: [plan, build]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: qedra
+          path: qedra
+
+      - run: chmod +x qedra/Lisp
+
+      - name: Clone the corpus at the pinned commit
+        run: |
+          git clone --quiet https://github.com/sympy/integration-test-suites.git corpus
+          git -C corpus checkout --quiet "${{ inputs.corpus_ref }}"
+
+      - name: Run the shard
+        env:
+          QUOD_EXE: ${{ github.workspace }}/qedra/Lisp
+          CORPUS_DIR: ${{ github.workspace }}/corpus/data
+        run: |
+          node bench/run_suite.mjs \
+            --suites "${{ inputs.suites }}" \
+            --shards "${{ inputs.shards }}" \
+            --shard "${{ matrix.shard }}" \
+            --timeout "${{ inputs.timeout_s }}" \
+            --rubi-sample "${{ inputs.rubi_sample }}" \
+            --rubi-file-prefix "${{ inputs.rubi_ids_prefix }}" \
+            --fn "${{ inputs.fn }}" \
+            ${{ inputs.ids_file && format('--ids-file "{0}"', inputs.ids_file) || '' }} \
+            --out "results-${{ matrix.shard }}" \
+            ${{ (inputs.rubi_trace == '1' || inputs.rubi_trace == 'true') && format('--trace "trace-{0}.tsv"', matrix.shard) || '' }} \
+            --workers "$(nproc)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results-${{ matrix.shard }}
+          path: |
+            results-${{ matrix.shard }}.jsonl.gz
+            trace-${{ matrix.shard }}.tsv.gz
+          if-no-files-found: warn
+
+  merge:
+    needs: [build, bench]
+    runs-on: ubuntu-latest
+    steps:
+      # main мог уйти вперёд за время прогона (например, добавлен набор задач),
+      # поэтому берём свежий main и перед push делаем rebase
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Merge shards
+        # каталог различает бюджет и запуск: прогоны одной сборки с разным бюджетом/выборкой не перезаписывают друг друга
+        run: node bench/merge.mjs artifacts "results/$(date -u +%Y-%m-%d)-${{ needs.build.outputs.sha }}-t${{ inputs.timeout_s }}-r${{ github.run_number }}"
+
+      - name: Commit results
+        run: |
+          git config user.name "Evgeniy Veprikov"
+          git config user.email "10131262+evgwpw@users.noreply.github.com"
+          git add results
+          git commit -m "Bench results for ${{ needs.build.outputs.sha }} (rubi ${{
+            inputs.rubi_sample }}%, timeout ${{ inputs.timeout_s }} s, run ${{ github.run_number }})" || echo "no changes"
+          git pull --rebase origin main
+          git push
