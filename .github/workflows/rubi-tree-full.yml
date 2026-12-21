@@ -129,15 +129,17 @@ jobs:
           t0=$(date +%s)
           # число строк-вердиктов; grep -c без совпадений выходит с кодом 1, а шаг идёт под bash -e — поэтому || true
           rows() { grep -cP '\t(ok|bad|err|ref|to|cto)\t' "$out" || true; }
+          # разбивка по вердиктам: «ok 71 bad 0 err 9 ref 12 to 8 cto 0»
+          kinds() { awk -F'\t' '$2 ~ /^(ok|bad|err|ref|to|cto)$/ { c[$2]++ } END { printf "ok %d bad %d err %d ref %d to %d cto %d", c["ok"], c["bad"], c["err"], c["ref"], c["to"], c["cto"] }' "$1"; }
           for f in batches/b*.run.lisp; do
             # пачка — свой процесс и свой предел (100 задач × (дерево + проверка) с запасом)
-            n0=$(rows)
-            timeout 2400 dotnet src/Lisp.Host/bin/Release/net10.0/Lisp.dll "$f" >> "$out" || echo "$f exit $?" >> fail-s${{ matrix.shard }}.txt
-            # прогресс в живом логе шага: сколько строк дала пачка, всего, время с начала
-            n1=$(rows)
-            echo "пачка $(basename "$f" .run.lisp): +$(( n1 - n0 )) строк, всего $n1 из $(cat expected.txt), $(( $(date +%s) - t0 )) с"
+            bo="$f.out"
+            timeout 2400 dotnet src/Lisp.Host/bin/Release/net10.0/Lisp.dll "$f" > "$bo" || echo "$f exit $?" >> fail-s${{ matrix.shard }}.txt
+            cat "$bo" >> "$out"
+            # прогресс в живом логе шага: вердикты пачки, нарастающий итог осколка, время с начала
+            echo "пачка $(basename "$f" .run.lisp): $(kinds "$bo") | всего $(rows) из $(cat expected.txt): $(kinds "$out") | $(( $(date +%s) - t0 )) с"
           done
-          echo "строк $(rows) из $(cat expected.txt); упавших пачек $(wc -l < fail-s${{ matrix.shard }}.txt)"
+          echo "итог осколка: строк $(rows) из $(cat expected.txt): $(kinds "$out"); упавших пачек $(wc -l < fail-s${{ matrix.shard }}.txt)"
           cat fail-s${{ matrix.shard }}.txt
           if grep -q "ОШИБКА" "$out"; then grep -m3 "ОШИБКА" "$out"; fi
           # громкий отказ: ошибка загрузки — не «успешный» пустой осколок
