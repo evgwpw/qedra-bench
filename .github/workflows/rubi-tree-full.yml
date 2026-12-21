@@ -127,18 +127,21 @@ jobs:
           : > "$out"
           : > fail-s${{ matrix.shard }}.txt
           t0=$(date +%s)
+          # число строк-вердиктов; grep -c без совпадений выходит с кодом 1, а шаг идёт под bash -e — поэтому || true
+          rows() { grep -cP '\t(ok|bad|err|ref|to|cto)\t' "$out" || true; }
           for f in batches/b*.run.lisp; do
             # пачка — свой процесс и свой предел (100 задач × (дерево + проверка) с запасом)
-            n0=$(grep -cP '	(ok|bad|err|ref|to|cto)	' "$out")
+            n0=$(rows)
             timeout 2400 dotnet src/Lisp.Host/bin/Release/net10.0/Lisp.dll "$f" >> "$out" || echo "$f exit $?" >> fail-s${{ matrix.shard }}.txt
             # прогресс в живом логе шага: сколько строк дала пачка, всего, время с начала
-            echo "пачка $(basename "$f" .run.lisp): +$(( $(grep -cP '	(ok|bad|err|ref|to|cto)	' "$out") - n0 )) строк, всего $(grep -cP '	(ok|bad|err|ref|to|cto)	' "$out") из $(cat expected.txt), $(( $(date +%s) - t0 )) с"
+            n1=$(rows)
+            echo "пачка $(basename "$f" .run.lisp): +$(( n1 - n0 )) строк, всего $n1 из $(cat expected.txt), $(( $(date +%s) - t0 )) с"
           done
-          echo "строк $(grep -cP '	(ok|bad|err|ref|to|cto)	' "$out") из $(cat expected.txt); упавших пачек $(wc -l < fail-s${{ matrix.shard }}.txt)"
+          echo "строк $(rows) из $(cat expected.txt); упавших пачек $(wc -l < fail-s${{ matrix.shard }}.txt)"
           cat fail-s${{ matrix.shard }}.txt
           if grep -q "ОШИБКА" "$out"; then grep -m3 "ОШИБКА" "$out"; fi
           # громкий отказ: ошибка загрузки — не «успешный» пустой осколок
-          test "$(grep -cP '\t(ok|bad|err|ref|to|cto)\t' "$out")" -ge 10
+          test "$(rows)" -ge 10
 
       - name: Upload
         if: always()
