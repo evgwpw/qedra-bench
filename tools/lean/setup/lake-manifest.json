@@ -15,6 +15,18 @@
       "configFile": "lakefile.lean"
     },
     {
+      "url": "https://github.com/evgwpw/qedra-lean.git",
+      "type": "git",
+      "subDir": null,
+      "scope": null,
+      "rev": "121cd0ede072f722ffe810eee49b4cbcf7a8bd1e",
+      "name": "qedraLean",
+      "manifestFile": "lake-manifest.json",
+      "inputRev": "121cd0ede072f722ffe810eee49b4cbcf7a8bd1e",
+      "inherited": false,
+      "configFile": "lakefile.lean"
+    },
+    {
       "url": "https://github.com/leanprover-community/plausible",
       "type": "git",
       "subDir": null,

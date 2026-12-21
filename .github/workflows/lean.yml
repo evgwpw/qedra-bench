@@ -95,7 +95,9 @@ jobs:
         working-directory: qedra-lean
         run: |
           if [ ! -d .lake/packages/mathlib ]; then lake update mathlib; fi
+          if [ ! -d .lake/packages/qedraLean ]; then lake update qedraLean; fi
           lake exe cache get
+          lake build QedraLean.Cert.Combinators
           df -h . || true
           du -sh .lake || true
           cat lean-toolchain
