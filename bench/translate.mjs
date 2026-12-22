@@ -13,11 +13,11 @@ const KEEP = new Set([
   'gamma', 'abs', 'BesselJ', 'BesselY', 'BesselI', 'BesselK',
   'AiryAi', 'AiryBi', 'AiryAiPrime', 'AiryBiPrime',
   'LegendreP', 'LegendreQ', 'EllipticF', 'EllipticE', 'EllipticK', 'EllipticPi',
-  'piecewise', 'polylog', 'binomial', 'floor', 'ceiling',
+  'piecewise', 'polylog', 'binomial', 'floor', 'ceiling', 'max', 'min', 'factorial',
 ]);
 const ATOMS = { pi: 'pi', oo: 'inf', E: 'e', I: '%i' };
 const UNSUPPORTED = new Set([
-  'RootSum', 'Lambda', 'Sum', 'Integral', 'Limit', 'Product',
+  'RootSum', 'Lambda', 'Integral', 'Limit', 'Product',
   'zoo', 'nan', 'GoldenRatio', 'EulerGamma', 'Catalan',
 ]);
 const ABSTRACT = /^F0?$/;
@@ -37,6 +37,22 @@ const SPECIAL = {
     const n = Number(raw[1]);
     if (n % 2 === 0) return null;
     return n === 1 ? `(${p[0]})` : `(sign(${p[0]})*abs(${p[0]})^(1/${n}))`;
+  },
+  // Sum(f, (k, a, b)) → sum(f, k, a, b); границы — конечные и oo (→ inf); одна переменная суммирования
+  Sum: (p, raw) => {
+    if (p.length !== 2) return null;
+    const t = raw[1].trim();
+    if (t[0] !== '(') return null;
+    const call = callArgs(t, 0);
+    if (!call || call.end !== t.length || call.args.length !== 3) return null;
+    if (!/^\s*[A-Za-z_]\w*\s*$/.test(call.args[0])) return null;
+    const parts = [];
+    for (const a of call.args.slice(1)) {
+      const r = translateWith(a, null);
+      if (r.text === null) return null;
+      parts.push(r.text.trim());
+    }
+    return `sum(${p[0]}, ${call.args[0].trim()}, ${parts[0]}, ${parts[1]})`;
   },
   // Derivative(f, x) → diff(f, x); Derivative(f, (x, n)) → diff(f, x, n)
   Derivative: (p, raw) => {
