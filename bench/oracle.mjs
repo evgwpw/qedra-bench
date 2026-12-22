@@ -167,6 +167,7 @@ function valueText(v) {
 // Допуск TOL·max(1,|f|) — относительный при |f| ≥ 1, поэтому большие значения не мешают различать возмущение 1e-3:
 // верхней границы «сильного» совпадения нет, кроме границы double (BIG; пилот hebisch: exp(2·e³)-множители ~1e17…1e180).
 const STRONG_MAX = 1e100;
+const ZERO_F = 1e-12;
 const BIG = 1e100;
 // Снизу: при |f| < 1e-2 возмущение ×1,001 (невязка < 1e-5) почти не отличается от допуска TOL·1, поэтому там
 // совпадение «сильное» только по относительной невязке |dF − f| ≤ TOL·|f| (и |f| ≥ 1e-200, чтобы не считать нули).
@@ -209,7 +210,7 @@ async function judge(sets, exactFn) {
   const mirror = [];
   const fdWrong = [];
   for (const set of sets) {
-    const t = { values: set.values, noise: 0, low: 0, match: 0, strong: 0, tolerated: 0, tc: 0, ti: 0, tb: 0, tm: 0, hard: 0, realMatch: 0 };
+    const t = { values: set.values, noise: 0, low: 0, match: 0, strong: 0, tolerated: 0, tc: 0, ti: 0, tb: 0, tm: 0, hard: 0, realMatch: 0, zf: 0, mid: 0 };
     tally.push(t);
     for (const row of set.rows) {
       const fv = toComplex(row[1]);
@@ -227,7 +228,7 @@ async function judge(sets, exactFn) {
       // равенство двух комплексных чисел до 1e-8 различает подделку не слабее вещественного.
       if (err <= TOL) {
         t.match += 1;
-        if (!isC) { t.realMatch += 1; if (isStrong(av, absErr)) { t.strong += 1; side(row[0]); if (av <= LOW_MAX) t.low += 1; } }
+        if (!isC) { t.realMatch += 1; if (av <= ZERO_F) t.zf += 1; if (isStrong(av, absErr)) { t.strong += 1; if (av >= 1e-12 && av <= 1e12) t.mid += 1; side(row[0]); if (av <= LOW_MAX) t.low += 1; } }
         continue;
       }
       if (isC) { t.tolerated += 1; t.tc += 1; continue; }
@@ -246,7 +247,7 @@ async function judge(sets, exactFn) {
         continue;
       }
       // жёсткое расхождение: вещественные f, dF, F
-      if (err <= NOISE_MAX && noiseConfirmed >= NOISE_EXACT) { t.match += 1; t.realMatch += 1; if (isStrong(av, absErr)) { t.strong += 1; side(row[0]); if (av <= LOW_MAX) t.low += 1; } continue; }
+      if (err <= NOISE_MAX && noiseConfirmed >= NOISE_EXACT) { t.match += 1; t.realMatch += 1; if (isStrong(av, absErr)) { t.strong += 1; if (av >= 1e-12 && av <= 1e12) t.mid += 1; side(row[0]); if (av <= LOW_MAX) t.low += 1; } continue; }
       let ex = 'unknown';
       if (exactCalls < EXACT_BUDGET && Date.now() - exactT0 < EXACT_MS) {
         exactCalls += 1;
@@ -261,7 +262,7 @@ async function judge(sets, exactFn) {
         if (!unresolved) unresolved = fdWrong[0];
         continue;
       }
-      if (ex === 'zero') { if (err <= NOISE_MAX) noiseConfirmed += 1; t.match += 1; t.realMatch += 1; if (isStrong(av, absErr)) { t.strong += 1; side(row[0]); if (av <= LOW_MAX) t.low += 1; } continue; }
+      if (ex === 'zero') { if (err <= NOISE_MAX) noiseConfirmed += 1; t.match += 1; t.realMatch += 1; if (isStrong(av, absErr)) { t.strong += 1; if (av >= 1e-12 && av <= 1e12) t.mid += 1; side(row[0]); if (av <= LOW_MAX) t.low += 1; } continue; }
       if (ex === 'nonzero') {
         wrong = { x: row[0], f: row[1], dF: row[2], err, params: set.values };
         return { wrong, tally };
@@ -304,13 +305,22 @@ async function judge(sets, exactFn) {
   return { wrong, unresolved, tally };
 }
 
-function decide(j) {
+// degenerate: ни одно сильное совпадение не лежит при 1e-12 ≤ |f| ≤ 1e12 — масштаб вырожденный (f ~ 1e-47 или 1e90): слагаемое,
+// ничтожное по сравнению с f (подделка «без последнего слагаемого», вклад 1e-143), double не видит
+function decide(j, zeroFOk = false, strictSets = false) {
+  const d = decide0(j, zeroFOk, strictSets);
+  if (d.ok) d.degenerate = j.tally.reduce((s, t) => s + t.mid, 0) === 0 && !d.zero_integrand;
+  return d;
+}
+function decide0(j, zeroFOk = false, strictSets = false) {
   // → { ok, reason, points, ... }
+  // strictSets (ORACLE.CONSTS): параметры-атомы положительны, «другой области знаков» нет — набор, в котором нет ни одного
+  // совпадения, не отбрасывается (так принималась подделка константы, совпадавшая лишь в наборе с атомом ≈ 1: ζ^0,001 = 1)
   const clean = [];
   const failedSets = [];
   for (const t of j.tally) {
     if (t.hard === 0) clean.push(t);
-    else if (t.realMatch === 0) failedSets.push(t);
+    else if (t.realMatch === 0 && !strictSets) failedSets.push(t);
     else return { ok: false, reason: 'расхождение в double, точная проверка неубедительна', ...j.unresolved };
   }
   const match = clean.reduce((s, t) => s + t.match, 0);
@@ -320,6 +330,13 @@ function decide(j) {
   if (clean.length === 0) return { ok: false, reason: 'расхождение в double, точная проверка неубедительна', ...j.unresolved };
   const noise = clean.reduce((s, t) => s + t.noise, 0);
   const low = clean.reduce((s, t) => s + t.low, 0);
+  // ORACLE.ZEROF: подынтегральная функция тождественно нулевая ((cos x + cos(x + 2π/3) + cos(x − 2π/3))²): во всех вещественных
+  // точках всех наборов |f| ≤ 1e-12 и |F′| совпала с ней до TOL (абсолютно). Сильных совпадений по определению нет (там
+  // |f| ≥ 1e-2); различающая сила — у абсолютного допуска: добавка вида c·x с c ≥ 1e-8 даёт расхождение. Ответ — константа
+  // (любая константа — первообразная нуля), поэтому подделка «× (1 + 1e-3)» такого ответа остаётся первообразной.
+  const zfN = clean.reduce((s, t) => s + t.zf, 0);
+  const realN = clean.reduce((s, t) => s + t.realMatch, 0);
+  if (zeroFOk && zfN >= 7 && zfN === realN && noise === 0 && failedSets.length === 0) return { ok: true, points: match, strong, noise, zero_integrand: true };
   if (low < LOW_NEEDED) return { ok: false, reason: 'меньше 7 различающих точек: сильных совпадений при |f| ≤ 1e4 — ' + low + ' (из ' + strong + ')', points: match, strong, low, noise };
   // Шумовых точек должно быть мало (≤ ¼ сильных): настоящая малая ошибка (убывающая с |x|, вроде O(e⁻¹⁰)·log) даёт
   // много неподтверждённых точек вблизи и сильные совпадения лишь вдали.
@@ -382,12 +399,14 @@ export async function checkIndefinite(lisp, fText, F, variable, timeoutMs) {
   const f = fRes.ans.result;
   const params = paramsOf(fText, variable);
   if (ABSTRACT_CALL.test(f) || ABSTRACT_CALL.test(F)) return checkAbstract(lisp, f, F, variable, params, timeoutMs);
+  if (PIECEWISE_RE.test(F)) return checkPiecewise(lisp, f, F, variable, params, timeoutMs);
   return checkCore(lisp, f, F, variable, params, timeoutMs);
 }
 
-async function checkCore(lisp, f, F, variable, params, timeoutMs) {
+async function checkCore(lisp, f, F, variable, params, timeoutMs, opts = {}) {
   const ints = intParamsOf(f + ' ' + F, params);
-  const sets = paramSets(params, ints).map((values) => ({ values, rows: [] }));
+  const pos = opts.pos || new Set();
+  const sets = paramSets(params, ints).map((values) => ({ values: posFix(values, pos), rows: [] }));
   // Ответ с суммой по корням: точная проверка рационалями (simplify) на root-sum не решается, а производная root-sum
   // в eval-num иногда вычисляется неточно (0 или отклонение 1e-3 у верного ответа). Независимая сверка — центральная
   // разность самого F (значения F в x±h), без дифференцирования root-sum.
@@ -400,15 +419,19 @@ async function checkCore(lisp, f, F, variable, params, timeoutMs) {
       // до 1e-6, подделка с возмущением 1e-3 дала бы «nonzero»/«unknown». Опровергает (WRONG) только точная проверка.
       if (await fdDiff(lisp, F, f, variable, x, values, params, timeoutMs, 0, FD_MAX) === 'zero') return 'zero';
       const ex0 = await exactDiff(lisp, F, f, variable, x, values, params, timeoutMs);
-      const ex = ex0 === 'unknown' ? await trigRatDiff(lisp, F, f, variable, x, values, params, timeoutMs) : ex0;
+      let ex = ex0 === 'unknown' ? await trigRatDiff(lisp, F, f, variable, x, values, params, timeoutMs) : ex0;
+      // ORACLE.HP: ни точная подстановка, ни тригонометрическая рациональная точка не решили (корни, log, atan в ответе):
+      // строгое включение разности D − f интервальной арифметикой (40 знаков, рациональные x и параметры)
+      if (ex === 'unknown') ex = await hpDiff(lisp, F, f, variable, x, values, params, timeoutMs);
       if (ex !== 'unknown' || !dv) return ex;
       return (await fdConfirmsDiff(lisp, F, f, variable, x, values, params, timeoutMs, dv)) ? 'fdwrong' : ex;
     };
   let verdict = null;
   let lastJ = null;
+  const zeroFOk = isTrigPoly(f);
   for (const pass of [0, 1]) {
     const base = [...REAL_POINTS, ...COMPLEX_POINTS];
-    if (pass === 1 && params.length > 0) sets.push({ values: altSet(params, ints), rows: [], fresh: true });
+    if (pass === 1 && params.length > 0) sets.push({ values: posFix(altSet(params, ints), pos), rows: [], fresh: true });
     for (const set of sets) {
       const pts = pass === 0 ? base : (set.fresh ? base.concat(EXTRA_POINTS) : EXTRA_POINTS);
       set.fresh = false;
@@ -419,9 +442,17 @@ async function checkCore(lisp, f, F, variable, params, timeoutMs) {
     if (j.wrong) {
       return { verdict: 'WRONG', detail: { ...j.wrong, f: j.wrong.f, points: 0, exact: true } };
     }
-    const d = decide(j);
+    if (process.env.ORACLE_DEBUG) j.tally.forEach((t, i) => console.error(' pass', pass, 'набор', i, JSON.stringify(t.values), 'match', t.match, 'strong', t.strong, 'low', t.low, 'noise', t.noise, 'hard', t.hard, 'tol', t.tolerated, 'zf', t.zf));
+    const d = decide(j, zeroFOk, !!opts.strictSets);
+    if (d.ok && d.degenerate && !opts.noAbstract) {
+      // ORACLE.DEGEN: OK по double только при вырожденном масштабе (f ~ 1e-47, 1e90): ничтожное слагаемое не видно. Если в ответе есть
+      // замкнутые exp(c) — решает замена констант (с проверкой чувствительности); слепая — UNVERIFIED.
+      const abd = await abstractConsts(lisp, f, F, variable, params, timeoutMs);
+      if (abd && abd.verdict !== 'UNVERIFIED') return abd;
+      if (abd && abd.detail.blind) return { verdict: 'UNVERIFIED', detail: { reason: 'вырожденный масштаб f, ' + abd.detail.reason } };
+    }
     if (d.ok) {
-      verdict = { verdict: 'OK', detail: { points: d.points, strong: d.strong, tolerated: d.tolerated, kinds: d.kinds, failed_sets: d.failed_sets, noise: d.noise } };
+      verdict = { verdict: 'OK', detail: { points: d.points, strong: d.strong, tolerated: d.tolerated, kinds: d.kinds, failed_sets: d.failed_sets, noise: d.noise, ...(d.zero_integrand ? { zero_integrand: true } : {}) } };
       break;
     }
     verdict = { verdict: 'UNVERIFIED', detail: d };
@@ -432,7 +463,7 @@ async function checkCore(lisp, f, F, variable, params, timeoutMs) {
   // («расхождение в double»). Берутся случайные хорошо разделённые наборы; наборы с одним лишь шумом (ни одной жёсткой
   // точки) отбрасываются, жёсткие расхождения остаются в суде. Критерий принятия — прежний decide().
   if (verdict && verdict.verdict === 'UNVERIFIED' && params.length > 0 && /^(меньше 7|расхождение)/.test(verdict.detail.reason || '')) {
-    const adapt = await adaptivePass(lisp, f, F, variable, params, ints, sets, lastJ, exactFn, timeoutMs);
+    const adapt = await adaptivePass(lisp, f, F, variable, params, ints, sets, lastJ, exactFn, timeoutMs, pos, !!opts.strictSets);
     if (adapt.wrong) return { verdict: 'WRONG', detail: { ...adapt.wrong, f: adapt.wrong.f, points: 0, exact: true } };
     if (adapt.ok) return { verdict: 'OK', detail: { how: 'adaptive-sets', ...adapt.ok } };
     verdict.detail.adaptive = adapt.note;
@@ -441,10 +472,28 @@ async function checkCore(lisp, f, F, variable, params, timeoutMs) {
   // доказывается точно — D − f тождественно 0 при подстановке рациональной точки (simplify, а при остатке — expand).
   // Нужно ≥ 5 различных точек с точным нулём; любой точный ненуль — WRONG. Подделка в такой точке не обнуляется.
   if (verdict && verdict.verdict === 'UNVERIFIED' && /^меньше 7/.test(verdict.detail.reason || '')) {
+    // Замена констант — первой: у неё есть проверка чувствительности (сдвиг атома ×1,001 обязан быть виден), а точная/интервальная точка
+    // при ничтожном слагаемом (подделка «без последнего слагаемого» у hebisch/7034: вклад 1e-143 от f) его не видит.
+    let ab = null;
+    if (!opts.noAbstract) {
+      ab = await abstractConsts(lisp, f, F, variable, params, timeoutMs);
+      if (ab && ab.verdict !== 'UNVERIFIED') return ab;
+      // слепая замена (сдвиг константы не наблюдаем): численные запасные пути (точка, центральная разность) тоже слепы — они
+      // сравнивают значения при настоящих константах, где exp(exp(…)) уже 0 или inf
+      if (ab && ab.detail.blind) return { verdict: 'UNVERIFIED', detail: { reason: ab.detail.reason, blind: true } };
+    }
     const ex = await exactPoints(lisp, F, f, variable, params, exactFn0(lisp, F, f, variable, params, timeoutMs));
     if (ex.wrong) return { verdict: 'WRONG', detail: { x: ex.wrong, exact: true, points: 0 } };
-    if (ex.zeros >= EXACT_POINTS_NEEDED) return { verdict: 'OK', detail: { how: 'exact', exact_zeros: ex.zeros, points: verdict.detail.points } };
+    if (ex.zeros >= EXACT_POINTS_NEEDED) {
+      // точка принята, но замена констант не подтвердила (атомы есть): значит чувствительности к константам у проверки нет
+      if (ab) return { verdict: 'UNVERIFIED', detail: { reason: 'точная проверка принимает, замена констант не подтвердила: ' + ab.detail.reason, exact_zeros: ex.zeros } };
+      return { verdict: 'OK', detail: { how: 'exact', exact_zeros: ex.zeros, points: verdict.detail.points } };
+    }
     verdict.detail.exact_zeros = ex.zeros;
+    // ORACLE.CONSTS: замкнутые константы exp(c) (exp(exp(exp 3)) переполняет double; exp(25)·… делает |f| > 1e4 во всех точках)
+    // заменяются положительными параметрами (после разложения exp суммы в произведение): тождество dF = f как функция
+    // параметров доказывает его и при настоящих значениях констант (параметры судятся теми же правилами, что и обычные)
+    if (!opts.noAbstract) verdict.detail.abstraction = ab ? ab.detail.reason : 'нет замкнутых констант exp(c)';
   }
   // Остались неразрешённые «жёсткие» точки (шум double у полюса, сокращение больших слагаемых, D вычисляется как 0 при
   // переполнении промежуточных величин). Независимая сверка без diff: центральная разность самого F в 12 точках;
@@ -457,7 +506,25 @@ async function checkCore(lisp, f, F, variable, params, timeoutMs) {
       const r = await fdDiff(lisp, F, f, variable, x, values, params, timeoutMs, STRONG_MIN, FD_MAX);
       if (r === 'zero') zeros += 1; else if (r === 'nonzero') nonzero += 1;
     }
+    if (nonzero === 0 && zeros >= 8 && !opts.noAbstract) {
+      // ответ с замкнутыми exp(c): значения при настоящих константах могут быть 0 / inf у подделки и оригинала одинаково
+      const abf = await abstractConsts(lisp, f, F, variable, params, timeoutMs);
+      if (abf && abf.verdict !== 'UNVERIFIED') return abf;
+      if (abf && abf.detail.blind) return { verdict: 'UNVERIFIED', detail: { reason: 'центральная разность принимает, ' + abf.detail.reason } };
+    }
     if (nonzero === 0 && zeros >= 8) return { verdict: 'OK', detail: { how: 'fd', fd_zeros: zeros, points: verdict.detail.points } };
+    // ORACLE.FDWRONG: центральная разность самого F (она не использует diff) разошлась с f на ≥ 1e-3 в ≥ 8 из 24 точек и не совпала
+    // ни в одной: ответ с Shi/Chi/polylog, у которого нет ни точной, ни интервальной проверки, — неверный (подделка даёт «nonzero»
+    // во всех точках; верный ответ даёт «zero» в большинстве). Не засчитывается, если знаменатель ответа точно 0 (ORACLE.POLE: 0/0).
+    // Верный ответ с большими слагаемыми (Shi/Chi при больших аргументах) может давать «nonzero» из-за шума значений F в double, но
+    // тогда его производная diff совпадает с f в большинстве точек: поэтому WRONG — только если сильных совпадений diff почти нет
+    // (< FDWRONG_MAX_STRONG, как у правила fdwrong).
+    // Считаются совпадения при \|f\| ≤ 1e4 (low): при огромных \|f\| (≥ 1e8) совпадает и подделка «+ x» — слагаемое 1 ниже TOL·\|f\|.
+    const strongAll = lastJ ? lastJ.tally.reduce((s, t) => s + t.low, 0) : 0;
+    if (process.env.ORACLE_DEBUG) console.error('fd stage: zeros', zeros, 'nonzero', nonzero, 'lowAll', strongAll, 'lastJ', !!lastJ);
+    if (zeros === 0 && nonzero >= 8 && strongAll < FDWRONG_MAX_STRONG && !(await anyPole(lisp, F, variable, values, params, timeoutMs))) {
+      return { verdict: 'WRONG', detail: { how: 'fd-nonzero', fd_nonzero: nonzero, points: verdict.detail.points } };
+    }
     verdict.detail.fd_zeros = zeros;
     verdict.detail.fd_nonzero = nonzero;
   }
@@ -476,14 +543,15 @@ const isRealNum = (v) => { const c = toComplex(v); return !!c && Math.abs(c[1]) 
 // (иррациональный набор a = 0,906, b = 0,866: коэффициенты ответа ~ 1/(a − b)⁵, сокращение слагаемых 1e-6…1e9 — это шум
 // обусловленности, не ошибка ответа; подделка не зависит от того, близки ли параметры).
 // → { wrong } | { ok: {...} } | { note }
-async function adaptivePass(lisp, f, F, variable, params, ints, sets, j, exactFn, timeoutMs) {
+async function adaptivePass(lisp, f, F, variable, params, ints, sets, j, exactFn, timeoutMs, pos = new Set(), strictSets = false) {
   const separated = (values) => { const m = params.filter((p) => !ints.includes(p)).map((p) => Math.abs(values[p])); return m.every((u, i) => m.every((w, k) => k <= i || Math.abs(u - w) >= 0.25)); };
   const kept = sets.filter((s) => separated(s.values));
   const base = [...REAL_POINTS, ...COMPLEX_POINTS];
   const chosen = [];
   for (let no = 0; no < ADAPT_SETS && chosen.length < ADAPT_KEEP; no += 1) {
-    const values = randomSet(params, ints, no);
-    if (!values) continue;
+    const rv = randomSet(params, ints, no);
+    if (!rv) continue;
+    const values = posFix(rv, pos);
     const rows = await sampleSet(lisp, f, F, variable, params, values, base, timeoutMs);
     // вычислимо: ≥ 1 вещественная точка с числом для f (|f| ≤ ADAPT_F_MAX: при огромных f double теряет все разряды) и dF
     // (аргументы F₁ Аппеля лежат в круге сходимости лишь на узкой части оси; дальше судит decide: ≥ 7 сильных совпадений)
@@ -501,7 +569,7 @@ async function adaptivePass(lisp, f, F, variable, params, ints, sets, j, exactFn
     console.error(' wrong', !!j2.wrong, 'unresolved', j2.unresolved && JSON.stringify(j2.unresolved).slice(0, 200));
   }
   if (j2.wrong) return { wrong: j2.wrong };
-  const d = decide(j2);
+  const d = decide(j2, false, strictSets);
   if (d.ok) return { ok: { points: d.points, strong: d.strong, tolerated: d.tolerated, noise: d.noise, random_sets: chosen.length, dropped_unseparated: sets.length - kept.length } };
   return { note: d.reason };
 }
@@ -554,13 +622,19 @@ async function checkAbstract(lisp, f, F, variable, params, timeoutMs) {
 }
 
 const FD_MAX = 100;
-const FD_X =[0.31, 0.77, 1.23, 1.7, 1.91, 2.9, 0.41, 2.67, 3.7, 5.5, 9.1, 0.07];
+// ORACLE.FDX: вторые 12 точек (ответы с Shi/Chi/polylog: eval-num даёт ~1e-10 точности, и из 12 точек «zero» набирается 4…7
+// при пороге 8; критерий — ≥ 8 «zero» и ни одного «nonzero» — не менялся, точек стало вдвое больше)
+const FD_X =[0.31, 0.77, 1.23, 1.7, 1.91, 2.9, 0.41, 2.67, 3.7, 5.5, 9.1, 0.07,
+  0.19, 0.53, 0.97, 1.37, 1.57, 2.13, 2.33, 3.1, 4.3, 6.7, 0.23, 0.61];
 
 const EXACT_POINTS_NEEDED = 5;
 const EXACT_X = [0.77, 1.23, 1.91, 0.41, 2.67, 3.7, 0.07, 1.57];
 function exactFn0(lisp, F, f, variable, params, timeoutMs) {
   const values = paramSets(params)[0];
-  return (x) => exactDiff(lisp, F, f, variable, x, values, params, timeoutMs);
+  return async (x) => {
+    const r = await exactDiff(lisp, F, f, variable, x, values, params, timeoutMs);
+    return r === 'unknown' ? hpDiff(lisp, F, f, variable, x, values, params, timeoutMs) : r;
+  };
 }
 async function exactPoints(lisp, F, f, variable, params, fn) {
   if (/root_of|rootsum|root-sum/.test(F)) return { zeros: 0 };
@@ -759,7 +833,459 @@ async function fdConfirmsDiff(lisp, F, f, variable, xVal, values, params, timeou
   return Math.abs(fd - dv[0]) / sc <= 1e-5 && Math.abs(fd - fv[0]) / sc >= 1e-3;
 }
 
-export { randomSet, judge, decide, sampleSet, paramSets, altSet, exactDiff, fdDiff, toComplex, REAL_POINTS, COMPLEX_POINTS, EXTRA_POINTS };
+// ---------- ORACLE.UNVERIFIED ----------
+
+// Параметры-константы (атомы exp(c)) положительны: значения берутся из |v| со сдвигом, чтобы не совпасть с обычными параметрами.
+function posFix(values, pos) {
+  if (!pos || pos.size === 0) return values;
+  const out = { ...values };
+  // значения атомов — около 1 (0,92…1,4): степень ζ^32 тогда ощутима (ζ = 0,81 даёт ζ^32 ≈ 1e-3 и подделку константы exp(16) → exp(16,001)
+  // не видно), а ζ^k не переполняется (ζ = 1,5 даёт ζ^32 ≈ 4e5 и exp от неё — переполнение во всех точках)
+  let i = 0;
+  for (const p of pos) {
+    const fr = (Math.abs(out[p]) * 3.7 + 0.13 * i) % 1;
+    if (pos.mode === 'far') {
+      // вдали от 1 и от 0: [2, 7] или [1/7, 1/2] (детерминированно по значению параметра набора)
+      out[p] = fr < 0.5 ? Math.round((2 + 10 * fr) * 100) / 100 : Math.round((1 / 7 + (fr - 0.5) * 2 * (0.5 - 1 / 7)) * 100) / 100;
+    } else {
+      out[p] = Math.round((0.92 + 0.06 * i + 0.3 * fr) * 100) / 100;
+    }
+    i += 1;
+  }
+  return out;
+}
+
+// ORACLE.ZEROF: тригонометрический многочлен (только + * - / ^ с целым показателем, sin, cos, числа, pi, x и параметры): такая
+// функция не «обнуляется» недоступным для double масштабом (недо- и переполнение exp), а тождественный нуль на ≥ 7 различных
+// точках серии — настоящий нуль, а не артефакт.
+function isTrigPoly(f) {
+  let e;
+  try { e = parseTok(f); } catch { return false; }
+  const ok = (u) => {
+    if (!Array.isArray(u)) return true;
+    const h = u[0];
+    if (['+', '*', '-', 'sin', 'cos'].includes(h)) return u.slice(1).every(ok);
+    if (h === '/') return u.slice(1).every(ok);
+    if (h === '^') return u.length === 3 && /^-?\d+$/.test(u[2]) && ok(u[1]);
+    return false;
+  };
+  return ok(e);
+}
+
+// ответ в одной из первых точек FD_X имеет знаменатель, точно равный 0 (x − log eˣ): значения F там — артефакт упрощения 0⁻¹·0
+async function anyPole(lisp, F, variable, values, params, timeoutMs) {
+  const prules = [];
+  for (const p of params) {
+    const pr = decimalToFraction(values[p]);
+    if (!pr) return true;
+    prules.push(`(list '${p} ${pr})`);
+  }
+  for (const x of FD_X.slice(0, 4)) {
+    const xr = decimalToFraction(x);
+    const code = `(letrec ((zp (lambda (e r) (cond ((not (pair? e)) #f) `
+      + `((and (equal? (car e) '^) (= (length e) 3) (number? (caddr e)) (< (caddr e) 0) (equal? (subst r (cadr e)) 0)) #t) `
+      + `(else (any? (lambda (u) (zp u r)) (cdr e))))))) (if (zp '${F} (list (list '${variable} ${xr}) ${prules.join(' ')})) 'pole 'fine))`;
+    const res = await lisp.ask(code, Math.max(timeoutMs, 30000));
+    if (!res.ans || typeof res.ans.result !== 'string' || res.ans.result.trim() === 'pole') return true;
+  }
+  return false;
+}
+
+// ORACLE.HP. Строгое включение D − f интервальной арифметикой модуля interval (40 знаков) в рациональной точке и при
+// рациональных параметрах. 'nonzero' — включение не содержит 0 (строго: разность ≠ 0); 'zero' — |D − f| ≤ 1e-20·max(1, |f|)
+// (совпадение до 20 знаков, возмущение 1e-3 так не выглядит); иначе / неподдерживаемая функция (atanh, Shi, корень
+// отрицательного, …) / переполнение — 'unknown'. Константы с вложенными exp (exp(exp(exp 3))) не считаются: рациональное
+// число с 10^8 цифр.
+// Список рациональных «n/d» из ответа Lisp → числа double (BigInt: числитель и знаменатель могут быть по 10^300 и больше).
+function ratList(text) {
+  const toks = String(text).match(/-?\d+(?:\/\d+)?/g);
+  if (!toks || /fail|nan/.test(text)) return null;
+  return toks.map((t) => {
+    const [a, b] = t.split('/');
+    const n = BigInt(a);
+    const d = BigInt(b || '1');
+    if (d === 0n) return NaN;
+    const K = 10n ** 60n;
+    const q = (n * K) / d;
+    return Number(q) / 1e60;
+  });
+}
+// Приведение выражения к головам, которые считает iv-eval (+ * - / ^ exp log sin cos atan sqrt): (^ b n/2) → (^ (sqrt b) n)
+// (iv-eval считает дробную степень с шириной 1e-12 при любой точности, iv-sqrt — до 10^-digits); гиперболические, их обратные,
+// tan/cot/sec/csc — тождествами для вещественных аргументов (атанх — при |u| < 1, иначе log отрицательного — отказ, 'unknown').
+// hplog: log рационального числа с числителем > 10^60 (значение, упрощённое до литерала: log(2022^2021/2021!)) — iv-log от такого
+// литерала не считается за минуту; log q = j·log 10 + log(q/10^j), второй аргумент округлён до 10^-45 (ошибка ≤ 1e-45, далеко
+// ниже порога совпадения 1e-20); результат — рациональное число (середина включения)
+const HPR_LISP = `(hplog (lambda (q) (let* ((n (numer q)) (d (denom q)) `
+  + `(j (- (string-length (number->string n)) (string-length (number->string d)))) (m (/ q (^ 10 j))) `
+  + `(mm (/ (round (* m (^ 10 45))) (^ 10 45))) (L1 (iv-log (iv mm mm))) (L10 (iv-log (iv 10 10)))) `
+  + `(+ (* j (/ (+ (iv-lo L10) (iv-hi L10)) 2)) (/ (+ (iv-lo L1) (iv-hi L1)) 2))))) `
+  + `(hpr (lambda (e) (cond ((not (pair? e)) e) `
+  + `((and (equal? (car e) 'log) (= (length e) 2) (number? (cadr e)) (> (cadr e) 0) `
+  + `(> (string-length (number->string (numer (cadr e)))) 60)) (hplog (cadr e))) `
+  + `((and (equal? (car e) '^) (= (length e) 3) (number? (caddr e)) (not (integer? (caddr e))) (= (denom (caddr e)) 2)) `
+  + `(list '^ (list 'sqrt (hpr (cadr e))) (numer (caddr e)))) `
+  + `((and (equal? (car e) '^) (= (length e) 3) (not (number? (caddr e)))) `
+  + `(list 'exp (list '* (hpr (caddr e)) (list 'log (hpr (cadr e)))))) `
+  + `(else (let* ((a (cons (car e) (map hpr (cdr e)))) (h (car a)) (u (if (pair? (cdr a)) (cadr a) #f)) `
+  + `(e2u (if u (list 'exp (list '* 2 u)) #f)) (ep (if u (list 'exp u) #f)) (em (if u (list 'exp (list '- u)) #f))) `
+  + `(cond ((not u) a) `
+  + `((equal? h 'tanh) (list '/ (list '- e2u 1) (list '+ e2u 1))) ((equal? h 'coth) (list '/ (list '+ e2u 1) (list '- e2u 1))) `
+  + `((equal? h 'sinh) (list '* 1/2 (list '- ep em))) ((equal? h 'cosh) (list '* 1/2 (list '+ ep em))) `
+  + `((equal? h 'sech) (list '/ 2 (list '+ ep em))) ((equal? h 'csch) (list '/ 2 (list '- ep em))) `
+  + `((equal? h 'atanh) (list '* 1/2 (list 'log (list '/ (list '+ 1 u) (list '- 1 u))))) `
+  + `((equal? h 'asinh) (list 'log (list '+ u (list 'sqrt (list '+ (list '^ u 2) 1))))) `
+  + `((equal? h 'acosh) (list 'log (list '+ u (list 'sqrt (list '- (list '^ u 2) 1))))) `
+  + `((equal? h 'tan) (list '/ (list 'sin u) (list 'cos u))) ((equal? h 'cot) (list '/ (list 'cos u) (list 'sin u))) `
+  + `((equal? h 'sec) (list '/ 1 (list 'cos u))) ((equal? h 'csc) (list '/ 1 (list 'sin u))) `
+  + `(else a)))))))`;
+const HP_SKIP =/\(exp \(exp \(exp|\(exp -?\d{4,}\)/;
+// Два яруса точности: 40 знаков; если включение слишком широкое (сокращение слагаемых порядка 10^100), ещё раз при 140.
+async function hpDiff(lisp, F, f, variable, xVal, values, params, timeoutMs) {
+  const r = await hpDiffAt(lisp, F, f, variable, xVal, values, params, timeoutMs, 40);
+  return r === 'unknown' ? hpDiffAt(lisp, F, f, variable, xVal, values, params, timeoutMs, 140) : r;
+}
+async function hpDiffAt(lisp, F, f, variable, xVal, values, params, timeoutMs, digits) {
+  if (HP_SKIP.test(F + f)) return 'unknown';
+  const xr = decimalToFraction(xVal);
+  if (!xr) return 'unknown';
+  const rules = [`(list '${variable} ${xr})`];
+  for (const p of params) {
+    const pr = decimalToFraction(values[p]);
+    if (!pr) return 'unknown';
+    rules.push(`(list '${p} ${pr})`);
+  }
+  // zp: ORACLE.POLE — знаменатель D точно 0 в точке (ответ 0/0): не опровержение и не подтверждение
+  const code = `(letrec (${HPR_LISP} `
+    + `(zp (lambda (e r) (cond ((not (pair? e)) #f) `
+    + `((and (equal? (car e) '^) (= (length e) 3) (number? (caddr e)) (< (caddr e) 0) (equal? (subst r (cadr e)) 0)) #t) `
+    + `(else (any? (lambda (u) (zp u r)) (cdr e))))))) `
+    + `(let* ((r (list ${rules.join(' ')})) (D ${derivCode(variable, F)}) (g (subst r '${f})) (e (subst r (list '- D '${f}))) `
+    + `(pp (iv-set-precision! ${digits})) `
+    + `(S (if (zp D r) 'pole (try (iv-eval (hpr e) 'zz-none (iv 0 0)) (lambda (er) (list 'err er))))) `
+    + `(G (if (iv? S) (try (iv-eval (hpr g) 'zz-none (iv 0 0)) (lambda (er) (list 'err er))) #f))) `
+    + `(if (and (iv? S) (iv? G)) (list (iv-lo S) (iv-hi S) (iv-lo G) (iv-hi G)) (list 'fail S))))`;
+  const res = await lisp.ask(code, Math.max(timeoutMs, 30000));
+  if (!res.ans || typeof res.ans.result !== 'string') return 'unknown';
+  const v = ratList(res.ans.result);
+  if (!v || v.length !== 4) return 'unknown';
+  const [lo, hi, glo, ghi] = v;
+  if (![lo, hi, glo, ghi].every(Number.isFinite)) return 'unknown';
+  const a = Math.max(Math.abs(glo), Math.abs(ghi));
+  if (process.env.ORACLE_DEBUG) console.error('hp', digits, 'D-f in', lo, hi, 'f in', glo, ghi);
+  // 'zero': |D − f| ≤ 1e-9·min(1, |f|): абсолютный допуск при |f| ≥ 1 (добавка c·x с c ≥ 1e-9 и любая подделка ×(1 ± 1e-9) при \|f\| ≥ 1
+  // видны, даже когда \|f\| ~ 1e30: интервал при 140 знаках уже уже допуска), относительный при |f| < 1 (подделка ×1,001 при |f| ~ 1e-25
+  // не должна сливаться с нулём: так принималась подделка ответа hebisch/7034 с f ~ 1e-24)
+  const tol = 1e-9 * Math.min(1, a);
+  // f должна быть разрешена включением: a > 0 и ширина ≤ 1e-6·a (exp(−22400) в 40 знаков — включение [0, 0]: подделка ×1,001 так
+  // не отличается от верного ответа; hebisch/10112)
+  const resolved = a > 0 && (ghi - glo) <= 1e-6 * a;
+  if (resolved && Math.abs(lo) <= tol && Math.abs(hi) <= tol) return 'zero';
+  // 'nonzero': строгое включение не содержит 0 (оценка строгая; ширина включения ≪ его удаления от 0 не требуется)
+  if (lo > 0 || hi < 0) return 'nonzero';
+  return 'unknown';
+}
+
+// ORACLE.HPVALUE. Определённый интеграл: наше значение против значения корпуса в строгих интервалах (40 знаков), когда
+// double не справляется (2024^2025 ≈ 1e6700 переполняет; разность двух больших слагаемых). Отношение ours/want:
+// внутри [1 − 1e-20, 1 + 1e-20] — OK (совпадение до 20 знаков с независимым значением корпуса); строго вне
+// [1 − 1e-9, 1 + 1e-9] — WRONG; иначе 'unknown' (при want = 0 сравнивается разность с 1e-20).
+async function hpValue(lisp, F, wantSexpr, timeoutMs) {
+  const code = `(letrec (${HPR_LISP}) `
+    + `(let* ((o (hpr '${F})) (w (hpr '${wantSexpr})) (pp (iv-set-precision! 40)) `
+    + `(W (try (iv-eval w 'zz-none (iv 0 0)) (lambda (er) #f))) `
+    + `(O (and W (try (iv-eval o 'zz-none (iv 0 0)) (lambda (er) #f)))) `
+    + `(R (and O (or (> (iv-lo W) 0) (< (iv-hi W) 0)) (try (iv-eval (list '/ o w) 'zz-none (iv 0 0)) (lambda (er) #f))))) `
+    + `(if R (list (iv-lo R) (iv-hi R)) 'fail)))`;
+  const res = await lisp.ask(code, Math.max(timeoutMs, 60000));
+  if (process.env.ORACLE_DEBUG) console.error('hpValue raw:', JSON.stringify(res.ans || res).slice(0, 400));
+  if (!res.ans || typeof res.ans.result !== 'string') return 'unknown';
+  const v = ratList(res.ans.result);
+  if (!v || v.length !== 2) return 'unknown';
+  const [lo, hi] = v;
+  if (process.env.ORACLE_DEBUG) console.error('hpValue ratio in', lo, hi);
+  if (!Number.isFinite(lo) || !Number.isFinite(hi)) return 'unknown';
+  if (lo >= 1 - 1e-20 && hi <= 1 + 1e-20) return 'zero';
+  if (lo > 1 + 1e-9 || hi < 1 - 1e-9) return 'nonzero';
+  return 'unknown';
+}
+
+// ---------- piecewise ----------
+// Ответ (piecewise ((условие выражение) …)): каждая ветвь судится отдельно тем же оракулом.
+//  (!= e r) — общий случай: ветвь судится при обычных наборах параметров (условие не обращается в равенство: значения
+//    параметров набора — сотые и иррациональные, не совпадающие с особыми целыми);
+//  (= e r)  — особый случай: решается линейное (по одному параметру p) уравнение e − r = 0 — p = −g(0)/(g(1) − g(0)), решение
+//    проверяется подстановкой точно (simplify = 0); p заменяется найденным значением в f и в ветви, параметр исключается.
+//    Если после подстановки подынтегральная функция не определена (деление на 0: 1/(a + √a·x) при a = 0), ветвь пуста —
+//    интегрировать нечего, она не проверяется и в вердикт не входит (detail.vacuous).
+// OK — все непустые ветви OK; любой WRONG — WRONG; иначе UNVERIFIED. Подделка (коэффициент, знак, лишнее слагаемое) в
+// непустой ветви расходится там же, как и в обычном ответе. Пустую ветвь подделать нельзя — функции там нет.
+const PIECEWISE_RE = /\(piecewise\s/;
+function findPw(e, path = []) {
+  if (!Array.isArray(e)) return null;
+  if (e[0] === 'piecewise' && e.length === 2 && Array.isArray(e[1])) return path;
+  for (let i = 0; i < e.length; i += 1) { const r = findPw(e[i], path.concat(i)); if (r) return r; }
+  return null;
+}
+const getAt = (e, path) => path.reduce((a, i) => a[i], e);
+function replaceAt(e, path, val) {
+  if (path.length === 0) return val;
+  const out = e.slice();
+  out[path[0]] = replaceAt(e[path[0]], path.slice(1), val);
+  return out;
+}
+function substTree(e, p, val) {
+  if (!Array.isArray(e)) return e === p ? val : e;
+  return e.map((u) => substTree(u, p, val));
+}
+async function solveBranch(lisp, cond, params, timeoutMs) {
+  const L = showTok(cond[1]);
+  const R = showTok(cond[2]);
+  const mentions = (p) => new RegExp('(^|[\\s()])' + p + '($|[\\s()])').test(L + ' ' + R);
+  for (const p of params.filter(mentions)) {
+    const code = `(let* ((e '(- ${L} ${R})) (g0 (subst (list (list '${p} 0)) e)) (g1 (subst (list (list '${p} 1)) e)) (d (simplify (- g1 g0)))) `
+      + `(if (equal? d 0) 'fail (let ((v (simplify (/ (- 0 g0) d)))) `
+      + `(if (equal? (simplify (subst (list (list '${p} v)) e)) 0) (list 'sol v) 'fail))))`;
+    const r = await lisp.ask(code, Math.max(timeoutMs, 15000));
+    if (!r.ans || typeof r.ans.result !== 'string') continue;
+    const t = parseTok(r.ans.result);
+    if (Array.isArray(t) && t[0] === 'sol') return { p, val: t[1] };
+  }
+  return null;
+}
+// после подстановки p := val: определена ли f (нет деления на 0 и т. п.)
+async function definedAfter(lisp, f, p, valText, timeoutMs) {
+  const r = await lisp.ask(`(try (subst (list (list '${p} ${valText})) '${f}) (lambda (er) 'undefined))`, Math.max(timeoutMs, 15000));
+  if (!r.ans || typeof r.ans.result !== 'string') return false;
+  // subst оставляет деление на ноль символом (^ 0 -k)
+  return !/undefined|\bnan\b|\binf\b|zoo|division|\bdiv|\(\^ 0 -/.test(r.ans.result);
+}
+async function checkWith(lisp, f, F, variable, params, timeoutMs) {
+  if (PIECEWISE_RE.test(F)) return checkPiecewise(lisp, f, F, variable, params, timeoutMs);
+  return checkCore(lisp, f, F, variable, params, timeoutMs);
+}
+async function checkPiecewise(lisp, f, F, variable, params, timeoutMs) {
+  const Fe = parseTok(F);
+  const path = findPw(Fe);
+  const node = getAt(Fe, path);
+  const parts = [];
+  let vacuous = 0;
+  for (const c of node[1]) {
+    const cond = c[0];
+    const expr = c[1];
+    const Fi = replaceAt(Fe, path, expr);
+    if (!Array.isArray(cond) || cond.length !== 3 || !['!=', '='].includes(cond[0])) {
+      return { verdict: 'UNVERIFIED', detail: { reason: 'условие ветви piecewise не разобрано', cond: showTok(cond) } };
+    }
+    if (cond[0] === '!=') {
+      const v = await checkWith(lisp, f, showTok(Fi), variable, params, timeoutMs);
+      parts.push([showTok(cond), v.verdict]);
+      if (v.verdict === 'WRONG') return { verdict: 'WRONG', detail: { ...v.detail, branch: showTok(cond) } };
+      continue;
+    }
+    const sol = await solveBranch(lisp, cond, params, timeoutMs);
+    if (!sol) return { verdict: 'UNVERIFIED', detail: { reason: 'условие равенства ветви не решено', cond: showTok(cond) } };
+    const valText = showTok(sol.val);
+    if (!(await definedAfter(lisp, f, sol.p, valText, timeoutMs))) {
+      vacuous += 1;
+      parts.push([showTok(cond), 'vacuous']);
+      continue;
+    }
+    const f2 = (await lisp.ask(`(subst (list (list '${sol.p} ${valText})) '${f})`, Math.max(timeoutMs, 15000))).ans;
+    if (!f2 || typeof f2.result !== 'string') return { verdict: 'UNVERIFIED', detail: { reason: 'ветвь: подстановка в f не вычислилась', cond: showTok(cond) } };
+    const F2 = showTok(substTree(Fi, sol.p, sol.val));
+    const params2 = params.filter((q) => q !== sol.p);
+    const v = await checkWith(lisp, f2.result, F2, variable, params2, timeoutMs);
+    parts.push([showTok(cond), v.verdict]);
+    if (v.verdict === 'WRONG') return { verdict: 'WRONG', detail: { ...v.detail, branch: showTok(cond) } };
+  }
+  if (parts.length > vacuous && parts.every(([, v]) => v === 'OK' || v === 'vacuous')) {
+    return { verdict: 'OK', detail: { how: 'piecewise', branches: parts, vacuous } };
+  }
+  return { verdict: 'UNVERIFIED', detail: { reason: 'piecewise: подтверждены не все ветви', branches: parts } };
+}
+
+// ---------- замкнутые константы exp(c) → положительные параметры (ORACLE.CONSTS) ----------
+// Тождество dF = f доказывается как тождество по параметрам-атомам (множители exp(c) после разложения exp суммы в произведение
+// exp слагаемых; общий множитель-рациональный показатель q: exp(q·u) = exp(u)^q): оно верно и при настоящих значениях
+// констант. Все преобразования — тождества для вещественных аргументов (exp(a + b) = exp a · exp b), значит, f₂ = f и F₂ = F
+// при настоящих значениях атомов. Принять можно только то, что верно при ЛЮБЫХ значениях атомов; отказ (разные атомы для
+// равных по значению констант — exp(6) и exp(3)² приводятся к exp(3)^2 и exp(6) соответственно) даёт UNVERIFIED либо WRONG,
+// поэтому каждое такое WRONG проверяется отдельно (detail.abstracted).
+// Аргументы exp раскрываются системой (expand): (* (^ x -1) (+ a b (* 4 x))) → a/x + b/x + 4, и константа 4 отделяется как атом
+// (иначе exp(4x/x) остаётся «настоящей» константой внутри exp, а в других местах e заменено параметром — связь потеряна).
+async function expandExps(lisp, text, timeoutMs) {
+  const code = `(letrec ((ex (lambda (e) (cond ((not (pair? e)) e) ((and (equal? (car e) 'exp) (= (length e) 2)) `
+    + `(list 'exp (expand (ex (cadr e))))) (else (map ex e)))))) (ex '${text}))`;
+  const r = await lisp.ask(code, Math.max(timeoutMs, 30000));
+  return r.ans && typeof r.ans.result === 'string' ? r.ans.result : text;
+}
+const isRatTok = (t) => typeof t === 'string' && /^-?\d+(\/\d+)?$/.test(t);
+// Рациональные числа на BigInt — для нормальной формы одночленов от атомов (exp(4)² и exp(8) — один одночлен).
+const bgcd = (a, b) => { a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b) { [a, b] = [b, a % b]; } return a; };
+function rat(n, d = 1n) { if (d < 0n) { n = -n; d = -d; } const g = bgcd(n, d) || 1n; return { n: n / g, d: d / g }; }
+const ratOfTok = (t) => { const [a, b] = t.split('/'); return rat(BigInt(a), BigInt(b || '1')); };
+const ratMul = (x, y) => rat(x.n * y.n, x.d * y.d);
+const ratAdd = (x, y) => rat(x.n * y.d + y.n * x.d, x.d * y.d);
+const ratTok = (x) => (x.d === 1n ? String(x.n) : `${x.n}/${x.d}`);
+const isAtomName = (e) => typeof e === 'string' && /^zq\d+$/.test(e);
+// Одночлен c·∏ атом^показатель (атомы zqN, pi, e): { c: рациональное, a: Map имя → рациональный показатель } | null
+function mono(e) {
+  if (typeof e === 'string') {
+    if (isRatTok(e)) return { c: ratOfTok(e), a: new Map() };
+    if (isAtomName(e) || e === 'pi' || e === 'e') return { c: rat(1n), a: new Map([[e, rat(1n)]]) };
+    return null;
+  }
+  if (e[0] === '*') {
+    let acc = { c: rat(1n), a: new Map() };
+    for (const u of e.slice(1)) {
+      const m = mono(u);
+      if (!m) return null;
+      acc = { c: ratMul(acc.c, m.c), a: new Map(acc.a) };
+      for (const [k, v] of m.a) acc.a.set(k, acc.a.has(k) ? ratAdd(acc.a.get(k), v) : v);
+    }
+    return acc;
+  }
+  if (e[0] === '^' && e.length === 3 && isRatTok(e[2])) {
+    const b = mono(e[1]);
+    if (!b) return null;
+    const r = ratOfTok(e[2]);
+    let c;
+    if (b.c.n === 1n && b.c.d === 1n) c = b.c;
+    else if (r.d === 1n && r.n >= 0n && r.n <= 64n) c = rat(b.c.n ** r.n, b.c.d ** r.n);
+    else if (r.d === 1n && r.n < 0n && r.n >= -64n && b.c.n !== 0n) c = rat(b.c.d ** -r.n, b.c.n ** -r.n);
+    else return null;
+    const a = new Map();
+    for (const [k, v] of b.a) a.set(k, ratMul(v, r));
+    return { c, a };
+  }
+  return null;
+}
+const monoKey = (a) => [...a.entries()].filter(([, v]) => v.n !== 0n).sort(([x], [y]) => (x < y ? -1 : 1)).map(([k, v]) => `${k}^${ratTok(v)}`).join('*');
+function closedTree(e) {
+  if (typeof e === 'string') return isRatTok(e) || /^-?\d+\.\d+$/.test(e) || e === 'pi' || e === 'e' || e === '%i' || isAtomName(e);
+  return e.slice(1).every(closedTree);
+}
+// Слагаемые аргумента exp: вложенные суммы разворачиваются, рациональный множитель распределяется по сумме
+// ((* -2 (+ 2 (* -1 x) E)) → −4, 2x, −2E): иначе константа 2 остаётся внутри exp и не отделяется как атом.
+function flatTerms(arg) {
+  if (!Array.isArray(arg)) return [arg];
+  if (arg[0] === '+') return arg.slice(1).flatMap(flatTerms);
+  if (arg[0] === '*' && arg.length >= 3) {
+    const sums = arg.slice(1).filter((u) => Array.isArray(u) && u[0] === '+');
+    const rest = arg.slice(1).filter((u) => !(Array.isArray(u) && u[0] === '+'));
+    if (sums.length === 1 && rest.length > 0 && rest.every(isRatTok)) {
+      const c = rest.reduce((a, t) => ratMul(a, ratOfTok(t)), rat(1n));
+      return flatTerms(sums[0]).map((t) => (isRatTok(t) ? ratTok(ratMul(c, ratOfTok(t))) : ['*', ratTok(c), t]));
+    }
+  }
+  return [arg];
+}
+function canonConsts(e, st) {
+  if (!Array.isArray(e)) return e;
+  const mapped = e.map((u, i) => (i === 0 ? u : canonConsts(u, st)));
+  if (mapped[0] !== 'exp' || mapped.length !== 2) return mapped;
+  const arg = mapped[1];
+  const terms = flatTerms(arg);
+  const open = [];
+  const factors = [];
+  const atom = (key, q) => {
+    if (!st.atoms.has(key)) st.atoms.set(key, `zq${st.atoms.size + 1}`);
+    const name = st.atoms.get(key);
+    factors.push(q === '1' ? name : ['^', name, q]);
+  };
+  for (const t of terms) {
+    if (!closedTree(t)) { open.push(t); continue; }
+    // exp(q·log u) = u^q (u > 0): u — рациональное число или одночлен из атомов
+    let lg = null;
+    let lq = '1';
+    if (Array.isArray(t) && t[0] === 'log' && t.length === 2) lg = t[1];
+    else if (Array.isArray(t) && t[0] === '*' && t.length === 3 && isRatTok(t[1]) && Array.isArray(t[2]) && t[2][0] === 'log' && t[2].length === 2) { lq = t[1]; lg = t[2][1]; }
+    if (lg !== null && mono(lg) && mono(lg).c.n > 0n) { factors.push(lq === '1' ? lg : ['^', lg, lq]); continue; }
+    // exp(A·log u) = u^A, A — одночлен из атомов и рациональных (5^e = exp(e·log 5)), u > 0 — рациональное или одночлен
+    if (Array.isArray(t) && t[0] === '*') {
+      const lgs = t.slice(1).filter((u) => Array.isArray(u) && u[0] === 'log' && u.length === 2);
+      if (lgs.length === 1) {
+        const restA = t.slice(1).filter((u) => u !== lgs[0]);
+        const mu = mono(lgs[0][1]);
+        const ma = mono(restA.length === 1 ? restA[0] : ['*', ...restA]);
+        if (mu && mu.c.n > 0n && ma) { factors.push(['^', lgs[0][1], restA.length === 1 ? restA[0] : ['*', ...restA]]); continue; }
+      }
+    }
+    const m = mono(t);
+    if (m) {
+      if (m.c.n === 0n) continue;
+      // exp(c·∏ атом^p): атом — по ключу одночлена (c — показатель при атоме; без атомов — степень exp(1))
+      const key = m.a.size === 0 ? '1' : monoKey(m.a);
+      atom(key, ratTok(m.c));
+    } else {
+      // не одночлен (в нём log, корень, сумма): рациональные множители вложенных произведений выносятся в показатель
+      const facs = [];
+      const walk = (u) => { if (Array.isArray(u) && u[0] === '*') u.slice(1).forEach(walk); else facs.push(u); };
+      walk(t);
+      let c = rat(1n);
+      const rest = [];
+      for (const u of facs) { if (isRatTok(u)) c = ratMul(c, ratOfTok(u)); else rest.push(u); }
+      if (c.n === 0n) continue;
+      rest.sort((x, y) => (showTok(x) < showTok(y) ? -1 : 1));
+      atom(showTok(rest.length === 1 ? rest[0] : ['*', ...rest]), ratTok(c));
+    }
+  }
+  if (factors.length === 0) return mapped;
+  if (open.length > 0) factors.push(['exp', open.length === 1 ? open[0] : ['+', ...open]]);
+  return factors.length === 1 ? factors[0] : ['*', ...factors];
+}
+async function abstractConsts(lisp, f0, F0, variable, params, timeoutMs) {
+  if (/root_of|rootsum|root-sum|polylog/.test(F0)) return null;
+  const f = await expandExps(lisp, f0, timeoutMs);
+  const F = await expandExps(lisp, F0, timeoutMs);
+  let fe;
+  let Fe;
+  try { fe = parseTok(f); Fe = parseTok(F); } catch { return null; }
+  const st = { atoms: new Map() };
+  const f2 = canonConsts(fe, st);
+  const F2 = canonConsts(Fe, st);
+  if (st.atoms.size === 0 || st.atoms.size > 10) return null;
+  const names = [...st.atoms.values()];
+  if (process.env.ORACLE_DEBUG) console.error('abstract:', JSON.stringify([...st.atoms.entries()]), '\n f2=', showTok(f2), '\n F2=', showTok(F2));
+  // Два режима значений атомов: «far» (из [1/7, 1/2] и [2, 7]) и «near» (около 1: при больших показателях ζ^32 вдали от 1 переполняет
+  // exp(exp(…)) во всех точках). OK принимается только после проверки чувствительности: подделка «атом × 1001/1000» (сдвиг константы
+  // на 1e-3, как exp(c) → exp(c + 1e-3)) в F, по каждому атому отдельно, этим же оракулом и в том же режиме обязана НЕ стать OK.
+  // Если сдвиг ненаблюдаем (показатель внутри exp(exp(…)), множитель ≈ 0 …) — OK не выдаётся (UNVERIFIED).
+  let note = null;
+  let sawBlind = false;
+  for (const mode of ['far', 'near']) {
+    const mk = () => { const s = new Set(names); s.mode = mode; return s; };
+    const v = await checkCore(lisp, showTok(f2), showTok(F2), variable, params.concat(names), timeoutMs, { pos: mk(), noAbstract: true, strictSets: true });
+    if (v.verdict === 'WRONG') return { verdict: 'WRONG', detail: { ...v.detail, abstracted: [...st.atoms.keys()], mode } };
+    if (v.verdict !== 'OK') { note = `${mode}: ${v.detail && v.detail.reason}`; continue; }
+    // чувствительность — по каждому ВХОЖДЕНИЮ атома в F отдельно (подделка меняет одно вхождение; при сдвиге всех сразу эффект другой);
+    // не больше 16 вхождений (равномерно), больше — тест неполон, и OK не выдаётся
+    const occ = [];
+    const walk = (e, path) => { if (!Array.isArray(e)) return; e.forEach((u, i) => { if (typeof u === 'string' && names.includes(u) && i > 0) occ.push([path.concat(i), u]); else walk(u, path.concat(i)); }); };
+    walk(F2, []);
+    let blind = null;
+    if (occ.length > 16) blind = `вхождений атомов ${occ.length} > 16`;
+    else {
+      for (const [p, nm] of occ) {
+        // множитель 1 + 5e-4 при вхождении как степень ζ^q — на весь узел (^ ζ q): так выглядит сдвиг константы exp(c) → exp(c + 1e-3)
+        // (множитель 1 + 1e-3·ln ζ ≥ 7e-4 при ζ ∈ [2, 7]); при вхождении голого ζ — на сам ζ
+        const par = p.slice(0, -1);
+        const parent = getAt(F2, par);
+        const target = Array.isArray(parent) && parent[0] === '^' && p[p.length - 1] === 1 ? par : p;
+        const Fs = showTok(replaceAt(F2, target, ['*', mode === 'far' ? '2001/2000' : '100001/100000', getAt(F2, target)]));
+        const w = await checkCore(lisp, showTok(f2), Fs, variable, params.concat(names), timeoutMs, { pos: mk(), noAbstract: true, strictSets: true });
+        if (w.verdict === 'OK') { blind = nm; break; }
+      }
+    }
+    if (blind === null) return { verdict: 'OK', detail: { how: 'const-abstraction', mode, atoms: [...st.atoms.keys()], ...v.detail } };
+    note = `${mode}: сдвиг константы ${blind} (×1,001) не наблюдаем`;
+    sawBlind = true;
+  }
+  return { verdict: 'UNVERIFIED', detail: { reason: 'замена констант параметрами не подтвердила: ' + note, atoms: [...st.atoms.keys()], blind: sawBlind } };
+}
+
+export { hpDiff, hpValue, randomSet, judge, decide, sampleSet, paramSets, altSet, exactDiff, fdDiff, toComplex, REAL_POINTS, COMPLEX_POINTS, EXTRA_POINTS };
 
 function toComplex(v) {
   if (typeof v === 'number') return [v, 0];
@@ -823,16 +1349,59 @@ export async function checkDefinite(lisp, F, corpusValue, fText, variable, lower
   const ours = await evalNum(lisp, F, timeoutMs);
   const wantText = translateValue(corpusValue, variable);
   let want = null;
+  let wantS = null;
   if (wantText) {
-    const w = await mathSexpr(lisp, wantText, timeoutMs);
-    if (w) want = await evalNum(lisp, w, timeoutMs);
+    wantS = await mathSexpr(lisp, wantText, timeoutMs);
+    if (wantS) want = await evalNum(lisp, wantS, timeoutMs);
   }
-  if (!ours) return { verdict: 'UNVERIFIED', detail: { reason: 'наше значение не вычисляется' } };
-  if (want) {
+  if (ours && want) {
     const err = Math.hypot(ours[0] - want[0], ours[1] - want[1]) / Math.max(1, Math.hypot(want[0], want[1]));
     if (err <= TOL) return { verdict: 'OK', detail: { how: 'value' } };
   }
+  // ORACLE.HPVALUE: значение double не вычислилось (переполнение) или разошлось — строгое сравнение с значением корпуса.
+  // Расхождение со значением корпуса само по себе не опровергает (значение корпуса бывает другой ветвью/условностью):
+  // 'nonzero' ничего не меняет — дальше прежняя квадратура; совпадение до 20 знаков — OK.
+  // Там, где квадратура ничего не доказывает (значение не вычисляется в double; разрывная подынтегральная), строгое расхождение
+  // с значением корпуса (ключ ответов) — WRONG: подделка ответа даёт отношение, строго вне [1 − 1e-9, 1 + 1e-9].
+  let hp = null;
+  if (wantS && /^\(/.test(F)) {
+    hp = await hpValue(lisp, F, wantS, timeoutMs);
+    if (hp === 'zero') return { verdict: 'OK', detail: { how: 'value-hp' } };
+  }
+  if (!ours) {
+    if (hp === 'nonzero') return { verdict: 'WRONG', detail: { how: 'value-hp', value: corpusValue } };
+    return { verdict: 'UNVERIFIED', detail: { reason: 'наше значение не вычисляется' } };
+  }
   const fSexpr = await mathSexpr(lisp, fText, timeoutMs);
+  // ORACLE.IMPROPER: один предел бесконечный (inf / -inf), другой конечный: подстановка x = a + t/(1 − t) (или x = b − t/(1 − t)),
+  // Симпсон по 400 интервалам t ∈ [0, 1], в t = 1 значение 0 (подынтегральная убывает быстрее 1/x²: проверяется в t = 1 − 1/800);
+  // допуск относительный 1e-6 (абсолютный max(1, |q|) при значениях ~1e-4 ничего не различает)
+  const upInf = /^\s*\+?inf\s*$/i.test(upper);
+  const loInf = /^\s*-inf\s*$/i.test(lower);
+  if (fSexpr && ours && upInf !== loInf) {
+    const fin = await evalNum(lisp, (await mathSexpr(lisp, upInf ? lower : upper, timeoutMs)) || (upInf ? lower : upper), timeoutMs);
+    if (fin && fin[1] === 0 && Number.isFinite(fin[0])) {
+      const sgn = upInf ? 1 : -1;
+      const g = (t) => `(/ (eval-num (subst (list (list '${variable} ${fin[0] + sgn * (t / (1 - t))})) '${fSexpr})) ${(1 - t) * (1 - t)})`;
+      const nI = 400;
+      const tms = [];
+      for (let k = 0; k < nI; k += 1) {
+        const t = k / nI;
+        const w = k === 0 ? 1 : (k % 2 ? 4 : 2);
+        tms.push(`(* ${(w / nI) / 3} ${g(t)})`);
+      }
+      const tail = await lisp.ask(`(list (+ ${tms.join(' ')}) ${g(1 - 1 / 800)})`, Math.max(timeoutMs, 60000));
+      let pair = null;
+      try { pair = tail.ans && typeof tail.ans.result === 'string' ? parseLisp(tail.ans.result) : null; } catch { pair = null; }
+      const qv = pair && toComplex(pair[0]);
+      const tv = pair && toComplex(pair[1]);
+      if (qv && tv && qv[1] === 0 && Math.abs(tv[0]) <= 1e-6 * Math.max(1e-12, Math.abs(qv[0]))) {
+        const errI = Math.abs(ours[0] - qv[0]) / Math.max(1e-12, Math.abs(qv[0]));
+        if (errI <= 1e-6) return { verdict: 'OK', detail: { how: 'квадратура-несобственный', value: corpusValue, q: qv[0] } };
+        return { verdict: 'WRONG', detail: { how: 'квадратура-несобственный', quad: qv, ours, err: errI } };
+      }
+    }
+  }
   const a = await evalNum(lisp, (await mathSexpr(lisp, lower, timeoutMs)) || lower, timeoutMs);
   const b = await evalNum(lisp, (await mathSexpr(lisp, upper, timeoutMs)) || upper, timeoutMs);
   if (!fSexpr || !a || !b) return { verdict: 'UNVERIFIED', detail: { reason: 'нет квадратуры' } };
@@ -856,6 +1425,7 @@ export async function checkDefinite(lisp, F, corpusValue, fText, variable, lower
   // Симпсон по 200 интервалам на разрывной подынтегральной (floor/ceiling) ничего не доказывает: значение корпуса не
   // вычислилось (вроде factorial(2021)) — не ложный ответ, а непроверенный
   if (/\b(floor|ceiling)\b/.test(fText)) {
+    if (hp === 'nonzero') return { verdict: 'WRONG', detail: { how: 'value-hp', value: corpusValue } };
     return { verdict: 'UNVERIFIED', detail: { reason: 'квадратура разрывной подынтегральной ненадёжна', quad: q, ours, value: corpusValue } };
   }
   return { verdict: 'WRONG', detail: { how: 'квадратура', quad: q, ours, value: corpusValue, err } };

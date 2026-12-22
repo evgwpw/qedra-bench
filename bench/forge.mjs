@@ -20,9 +20,32 @@ function firstLog(e) {
   return null;
 }
 
+// первое x-свободное exp(целое) → exp(целое + 1/1000): подделка константы ответа (ORACLE.CONSTS)
+function bumpConst(e, variable, delta = 1) {
+  let done = false;
+  const walk = (u) => {
+    if (!Array.isArray(u) || done) return u;
+    if (u[0] === 'exp' && u.length === 2 && typeof u[1] === 'string' && /^\d+$/.test(u[1]) && u[1] !== variable) {
+      done = true;
+      return ['exp', String(Number(u[1]) * 1000 + delta) + '/1000'];
+    }
+    return u.map(walk);
+  };
+  const out = walk(e);
+  return done ? out : null;
+}
+
 // → текст подделки | null, если неприменима к этому ответу
+//   const — константа exp(c) сдвинута на 1/1000, const1 — на 1; pwlast — добавка x в последнюю ветвь верхнего piecewise (ORACLE.UNVERIFIED)
 export function forge(res, kind, variable) {
   const e = parseTok(res);
+  if (kind === 'const') { const b = bumpConst(e, variable, 1); return b ? show(b) : null; }
+  if (kind === 'const1') { const b = bumpConst(e, variable, 1000); return b ? show(b) : null; }
+  if (kind === 'pwlast') {
+    if (!Array.isArray(e) || e[0] !== 'piecewise' || !Array.isArray(e[1])) return null;
+    const cases = e[1].map((c, i) => (i === e[1].length - 1 ? [c[0], ['+', c[1], variable]] : c));
+    return show(['piecewise', cases]);
+  }
   const terms = Array.isArray(e) && e[0] === '+' ? e.slice(1) : null;
   switch (kind) {
     case 'scale': return show(['*', '1001/1000', e]);
