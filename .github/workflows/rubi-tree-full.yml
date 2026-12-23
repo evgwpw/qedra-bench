@@ -24,6 +24,10 @@ name: rubi-tree-full
         description: Бюджет проверки ответа, секунд
         default: "20"
         required: true
+      budget_work:
+        description: "Бюджет дерева в единицах работы (work-count: шаги + алгебра F#; ≈ 24 млн/с). 0 — бюджет по часам budget_s; иначе часы — только потолок 10 × budget_s"
+        default: "0"
+        required: true
 
 permissions:
   contents: write
@@ -97,38 +101,63 @@ jobs:
       - name: Run shard ${{ matrix.shard }}
         working-directory: lisp
         run: |
+          # строка вердикта: id, вердикт, мс, работа дерева (work-count), причина (для err/bad/to: текст ошибки или значение проверки)
           cat > runner.lisp <<EOF
           (define tree-budget ${{ inputs.budget_s }})
           (define check-budget ${{ inputs.check_s }})
+          (define tree-work ${{ inputs.budget_work }})
+          (define (tsv-clean x)
+            (let* ((s (if (string? x) x (to-string x)))
+                   (s (string-join (string-split s "\n") " "))
+                   (s (string-join (string-split s "\t") " ")))
+              (if (> (string-length s) 200) (substring s 0 200) s)))
+          (define tree-note "")
+          (define (tree-call u)
+            (if (> tree-work 0)
+                (call-with-work-limit (* 10 tree-budget) tree-work (lambda () (tree-integrate u 'x)))
+                (call-with-time-limit tree-budget (lambda () (tree-integrate u 'x)))))
           (define (tree-run-row t)
-            (let* ((id (car t)) (u (cadr t)) (t0 (clock-us))
-                   (w (call-with-time-limit tree-budget (lambda () (tree-integrate u 'x))))
+            (set! tree-note "")
+            (let* ((id (car t)) (u (cadr t)) (t0 (clock-us)) (w0 (work-count))
+                   (w (tree-call u))
+                   (wk (- (work-count) w0))
                    (st (car w))
                    (r (if (pair? (cdr w)) (nth w 1) #f))
                    (verdict
-                    (cond ((equal? st 'timeout) "to")
+                    (cond ((equal? st 'timeout)
+                           (set! tree-note (if (and (> tree-work 0) (< wk tree-work)) "wall" "")) "to")
                           ((not r) "ref")
                           (else
                            (let ((cw (call-with-time-limit check-budget
                                        (lambda ()
-                                         (let* ((v (try (tree-check r u 'x) (lambda (e) 'err)))
-                                                (a (if (equal? v #t) (try (tree-check-answer r (caddr t) 'x) (lambda (e) 'err)) #f)))
-                                           (cond ((equal? v #f) "bad")
-                                                 ((not (equal? v #t)) "err")
+                                         (let* ((v (try (tree-check r u 'x)
+                                                        (lambda (e) (set! tree-note (string-append "check: " (tsv-clean e))) 'err)))
+                                                (a (if (equal? v #t)
+                                                       (try (tree-check-answer r (caddr t) 'x)
+                                                            (lambda (e) (set! tree-note (string-append "answer: " (tsv-clean e))) 'err))
+                                                       #f)))
+                                           (cond ((equal? v #f) (set! tree-note "check: #f") "bad")
+                                                 ((not (equal? v #t))
+                                                  (if (equal? tree-note "") (set! tree-note (string-append "check -> " (tsv-clean v)))) "err")
                                                  ((equal? a #t) "ok")
-                                                 ((equal? a #f) "bad")
-                                                 (else "err")))))))
+                                                 ((equal? a #f) (set! tree-note "answer: #f") "bad")
+                                                 (else
+                                                  (if (equal? tree-note "") (set! tree-note (string-append "answer -> " (tsv-clean a)))) "err")))))))
                              (if (equal? (car cw) 'timeout) "cto" (cadr cw))))))
                    (ms (quotient (- (clock-us) t0) 1000)))
-              (display id) (display "\t") (display verdict) (display "\t") (display (to-string ms)) (newline)))
-          (for-each (lambda (t) (try (tree-run-row t) (lambda (e) (display (car t)) (display "\terr\t0") (newline)))) tree-sample)
+              (display id) (display "\t") (display verdict) (display "\t") (display (to-string ms))
+              (display "\t") (display (to-string wk)) (display "\t") (display tree-note) (newline)))
+          (for-each (lambda (t)
+                      (try (tree-run-row t)
+                           (lambda (e) (display (car t)) (display "\terr\t0\t0\ttree: ") (display (tsv-clean e)) (newline))))
+                    tree-sample)
           EOF
           out=tree-s${{ matrix.shard }}.tsv
           : > "$out"
           : > fail-s${{ matrix.shard }}.txt
           t0=$(date +%s)
           # число строк-вердиктов; grep -c без совпадений выходит с кодом 1, а шаг идёт под bash -e — поэтому || true
-          rows() { grep -cP '\t(ok|bad|err|ref|to|cto)\t' "$out" || true; }
+          rows() { grep -cP '^\S+\t(ok|bad|err|ref|to|cto)\t' "$out" || true; }
           # разбивка по вердиктам: «ok 71 bad 0 err 9 ref 12 to 8 cto 0»
           kinds() { awk -F'\t' '$2 ~ /^(ok|bad|err|ref|to|cto)$/ { c[$2]++ } END { printf "ok %d bad %d err %d ref %d to %d cto %d", c["ok"], c["bad"], c["err"], c["ref"], c["to"], c["cto"] }' "$1"; }
           for f in batches/b*.run.lisp; do
@@ -180,9 +209,12 @@ jobs:
       - name: Merge
         run: |
           sha=$(git -C lisp-src rev-parse --short HEAD)
-          dir="results/tree-$(date -u +%Y-%m-%d)-${sha}-t${{ inputs.budget_s }}-r${{ github.run_number }}"
+          # бюджет в имени каталога: t<секунды> (по часам) или w<млн единиц работы>M (детерминированный)
+          if [ "${{ inputs.budget_work }}" != "0" ]; then btag="w$(( ${{ inputs.budget_work }} / 1000000 ))M"; else btag="t${{ inputs.budget_s }}"; fi
+          dir="results/tree-$(date -u +%Y-%m-%d)-${sha}-${btag}-r${{ github.run_number }}"
           mkdir -p "$dir"
-          cat artifacts/tree-s*.tsv | grep -P '^\S+\t(ok|bad|err|ref|to|cto)\t\d+$' | sort > "$dir/tree.tsv"
+          # строки: id, вердикт, мс[, работа, причина] — старый формат (3 столбца) тоже принимается
+          cat artifacts/tree-s*.tsv | grep -P '^\S+\t(ok|bad|err|ref|to|cto)\t\d+(\t.*)?$' | sort > "$dir/tree.tsv"
           cat artifacts/fail-s*.txt > "$dir/failed-batches.txt" 2>/dev/null || true
           echo "строк $(wc -l < "$dir/tree.tsv") из 61997 (rubi = full); упавших пачек $(wc -l < "$dir/failed-batches.txt")" | tee -a "$GITHUB_STEP_SUMMARY"
           cat > sum.mjs <<'EOF'
@@ -199,9 +231,40 @@ jobs:
           fs.writeFileSync(out, lines.join('\n') + '\n'); console.log(lines.join('\n'));
           EOF
           node sum.mjs "$dir/tree.tsv" "$dir/SUMMARY.md" "${{ inputs.ref }} ($sha)" | tee -a "$GITHUB_STEP_SUMMARY"
+          # ERRORS.md: err и bad по причине (числа и имена-символы с номерами нормализованы), главы, примеры; таймауты — работа или часы
+          cat > errs.mjs <<'EOF'
+          import fs from 'node:fs';
+          const [file, out] = process.argv.slice(2);
+          const rows = fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map(l => l.split('\t'));
+          if (!rows.some(r => r.length >= 5)) { fs.writeFileSync(out, '# Причины\n\nВ прогоне нет столбца причины (старый формат).\n'); process.exit(0); }
+          const ch = id => id.split('/').find(s => /^t_\d+_/.test(s))?.replace(/^(t_\d+)_.*/, '$1') ?? '?';
+          const sub = id => id.split('/').slice(-2, -1)[0];
+          const norm = s => (s || '(пусто)').replace(/%?[A-Za-z_]*\d+/g, m => m.replace(/\d+/g, '#')).replace(/\s+/g, ' ').slice(0, 120);
+          const groups = new Map();
+          for (const [id, v, , , note] of rows) {
+            if (v !== 'err' && v !== 'bad') continue;
+            const why = norm(note), k = v + '\u0001' + why;
+            const g = groups.get(k) ?? { v, why, n: 0, ch: {}, subs: {}, ex: [] };
+            g.n++; g.ch[ch(id)] = (g.ch[ch(id)] ?? 0) + 1; g.subs[sub(id)] = (g.subs[sub(id)] ?? 0) + 1;
+            if (g.ex.length < 3) g.ex.push(id.split('/').slice(-2).join('/'));
+            groups.set(k, g);
+          }
+          const top = o => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, n]) => `${k} ${n}`).join(', ');
+          const L = ['# Причины err и bad (по тексту, числа нормализованы)', '', `групп ${groups.size}`, '',
+            '| вердикт | причина | задач | главы | подразделы | примеры |', '|---|---|---:|---|---|---|'];
+          for (const g of [...groups.values()].sort((a, b) => b.n - a.n).slice(0, 80)) {
+            L.push(`| ${g.v} | \`${g.why.replace(/\|/g, '\\|').replace(/`/g, "'")}\` | ${g.n} | ${top(g.ch)} | ${top(g.subs)} | ${g.ex.join(', ')} |`);
+          }
+          const to = rows.filter(r => r[1] === 'to'), wall = to.filter(r => r[4] === 'wall').length;
+          L.push('', `Таймауты: ${to.length}; из них по часам (работа не исчерпана) ${wall}, по работе ${to.length - wall}.`);
+          const wk = rows.filter(r => r[1] === 'ok' && r.length >= 4).map(r => +r[3]).sort((a, b) => a - b);
+          if (wk.length) L.push(`Работа взятых: медиана ${wk[wk.length >> 1]}, p90 ${wk[Math.floor(wk.length * 0.9)]}, максимум ${wk[wk.length - 1]}.`);
+          fs.writeFileSync(out, L.join('\n') + '\n'); console.log(L.slice(0, 30).join('\n'));
+          EOF
+          node errs.mjs "$dir/tree.tsv" "$dir/ERRORS.md" | tee -a "$GITHUB_STEP_SUMMARY"
           git config user.name "Evgeniy Veprikov"
           git config user.email "10131262+evgwpw@users.noreply.github.com"
           git add results
-          git commit -m "Tree results for ${sha} (budget ${{ inputs.budget_s }} s, run ${{ github.run_number }})" || echo "no changes"
+          git commit -m "Tree results for ${sha} (budget ${btag}, run ${{ github.run_number }})" || echo "no changes"
           git pull --rebase origin main
           git push
