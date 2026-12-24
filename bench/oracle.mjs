@@ -1181,6 +1181,43 @@ function flatTerms(arg) {
   }
   return [arg];
 }
+// ORACLE.CONSTS.2 (согласованная замена): атом заменяется параметром, только если все вхождения замкнутой константы, из которой он
+// построен, выражаются через этот атом. Базы атома — замкнутые константы в его ключе (log 5, sqrt 2, pi, e, дробные степени);
+// если база остаётся в f или F вне атомов (например, 4·log 5·log x внутри открытого exp при атоме exp(2·(log 5)²)), связь
+// (log 5)² = log 5 · log 5 теряется: атом блокируется (его exp остаётся настоящей функцией), замена повторяется до неподвижной точки.
+const isNumTok = (t) => typeof t === 'string' && /^-?\d+(\.\d+)?(\/\d+)?$/.test(t);
+function collectBases(e) {
+  if (typeof e === 'string') return e === 'pi' || e === 'e' ? [e] : [];
+  if (['log', 'sqrt', 'exp'].includes(e[0]) && closedTree(e)) return [e];
+  if (e[0] === '^' && e.length === 3 && closedTree(e) && !(isRatTok(e[2]) && ratOfTok(e[2]).d === 1n) && !isRatTok(e[1])) return [e];
+  return e.slice(1).flatMap(collectBases);
+}
+const hasSub = (e, s) => JSON.stringify(e) === JSON.stringify(s) || (Array.isArray(e) && e.slice(1).some((u) => hasSub(u, s)));
+// доказуемо положительная замкнутая величина
+function provPos(u) {
+  if (typeof u === 'string') return u === 'pi' || u === 'e' || (isNumTok(u) && Number(u.split('/')[0]) > 0 && !u.startsWith('-')) || isAtomName(u);
+  if (u[0] === 'exp') return true;
+  if (u[0] === '+' || u[0] === '*') return u.slice(1).every(provPos);
+  if (u[0] === '^' && u.length === 3) return provPos(u[1]);
+  if (u[0] === 'sqrt' && u.length === 2) return provPos(u[1]);
+  return false;
+}
+function realTree(e) {
+  if (!Array.isArray(e)) return true;
+  if (e[0] === 'log' && e.length === 2 && !provPos(e[1])) return false;
+  if (e[0] === '^' && e.length === 3 && !(isRatTok(e[2]) && ratOfTok(e[2]).d === 1n) && !provPos(e[1])) return false;
+  if (e[0] === 'sqrt' && e.length === 2 && !provPos(e[1])) return false;
+  return e.slice(1).every(realTree);
+}
+// ключи атомов, база которых осталась вне атомов в f2 или F2
+function leakedKeys(st, f2, F2) {
+  const out = [];
+  for (const [key, bases] of st.info) {
+    if (!st.atoms.has(key)) continue;
+    if (bases.some((b) => hasSub(f2, b) || hasSub(F2, b))) out.push(key);
+  }
+  return out;
+}
 function canonConsts(e, st) {
   if (!Array.isArray(e)) return e;
   const mapped = e.map((u, i) => (i === 0 ? u : canonConsts(u, st)));
@@ -1217,6 +1254,17 @@ function canonConsts(e, st) {
       if (m.c.n === 0n) continue;
       // exp(c·∏ атом^p): атом — по ключу одночлена (c — показатель при атоме; без атомов — степень exp(1))
       const key = m.a.size === 0 ? '1' : monoKey(m.a);
+      // ORACLE.CONSTS.2: атом заблокирован (константа входит и в другие места) — exp остаётся настоящей функцией
+      if (st.blocked && st.blocked.has(key)) { open.push(t); continue; }
+      if (st.info && key !== '1' && !st.info.has(key)) st.info.set(key, [...m.a.keys()].filter((k) => !isAtomName(k)).map((k) => k));
+      // ORACLE.CONSTS.E: в выражении есть функция, неявно содержащая e (Ei, Γ, erf, sinh …: Γ(−1, (1−x)/5) несёт e^{(x−1)/5}) —
+      // замена e параметром рвёт связь e^{1/5}·e^{(x−1)/5} = e^{x/5} (hebisch/3857: верный ответ получил WRONG). Малая степень e
+      // остаётся настоящим числом; большая (переполняет double) заменяется, но опровержение по такой замене не засчитывается.
+      if (key === '1' && st.keepE) {
+        const c = Number(m.c.n) / Number(m.c.d);
+        if (Math.abs(c) <= 50) { open.push(t); continue; }
+        st.unsoundE = true;
+      }
       atom(key, ratTok(m.c));
     } else {
       // не одночлен (в нём log, корень, сумма): рациональные множители вложенных произведений выносятся в показатель
@@ -1228,12 +1276,27 @@ function canonConsts(e, st) {
       for (const u of facs) { if (isRatTok(u)) c = ratMul(c, ratOfTok(u)); else rest.push(u); }
       if (c.n === 0n) continue;
       rest.sort((x, y) => (showTok(x) < showTok(y) ? -1 : 1));
-      atom(showTok(rest.length === 1 ? rest[0] : ['*', ...rest]), ratTok(c));
+      const tree = rest.length === 1 ? rest[0] : ['*', ...rest];
+      const tkey = showTok(tree);
+      // ORACLE.CONSTS.2: показатель обязан быть вещественным: log/дробная степень от не доказуемо положительного (log(e^{1/4} − 2) < 0 →
+      // комплексный показатель) — exp(T) не «произвольный положительный параметр»
+      if (st.strict && !realTree(tree)) { open.push(t); continue; }
+      if (st.blocked && st.blocked.has(tkey)) { open.push(t); continue; }
+      if (st.info && !st.info.has(tkey)) st.info.set(tkey, collectBases(tree));
+      atom(tkey, ratTok(c));
     }
   }
   if (factors.length === 0) return mapped;
   if (open.length > 0) factors.push(['exp', open.length === 1 ? open[0] : ['+', ...open]]);
   return factors.length === 1 ? factors[0] : ['*', ...factors];
+}
+// Головы, производные и значения которых не содержат e неявно: при них степень e можно заменять параметром.
+const E_FREE_HEADS = new Set(['+', '*', '^', '/', '-', 'exp', 'log', 'sqrt', 'abs', 'sign', 'sin', 'cos', 'tan', 'cot', 'sec', 'csc',
+  'asin', 'acos', 'atan', 'acot', 'asec', 'acsc', 'asinh', 'acosh', 'atanh', 'acoth', 'asech', 'acsch']);
+function hasImplicitE(e) {
+  if (!Array.isArray(e)) return false;
+  if (typeof e[0] === 'string' && !E_FREE_HEADS.has(e[0])) return true;
+  return e.slice(1).some(hasImplicitE);
 }
 async function abstractConsts(lisp, f0, F0, variable, params, timeoutMs) {
   if (/root_of|rootsum|root-sum|polylog/.test(F0)) return null;
@@ -1242,10 +1305,40 @@ async function abstractConsts(lisp, f0, F0, variable, params, timeoutMs) {
   let fe;
   let Fe;
   try { fe = parseTok(f); Fe = parseTok(F); } catch { return null; }
-  const st = { atoms: new Map() };
-  const f2 = canonConsts(fe, st);
-  const F2 = canonConsts(Fe, st);
-  if (st.atoms.size === 0 || st.atoms.size > 10) return null;
+  const keepE = hasImplicitE(fe) || hasImplicitE(Fe);
+  // ORACLE.CONSTS.2: A — согласованная замена (блокировка атомов, чья база осталась вне атомов, и нереальных показателей, до
+  // неподвижной точки); B — прежняя полная замена: принимается только OK (доказательство тождества по независимым параметрам верно
+  // и при настоящих значениях), а WRONG по ней недоказателен (несогласованная замена рвёт связи) → UNVERIFIED.
+  const blocked = new Set();
+  let sa;
+  for (let it = 0; it < 6; it += 1) {
+    sa = { atoms: new Map(), keepE, unsoundE: false, strict: true, blocked, info: new Map() };
+    sa.f2 = canonConsts(fe, sa);
+    sa.F2 = canonConsts(Fe, sa);
+    const lk = leakedKeys(sa, sa.f2, sa.F2).filter((k) => !blocked.has(k));
+    if (lk.length === 0) break;
+    lk.forEach((k) => blocked.add(k));
+  }
+  const sb = { atoms: new Map(), keepE, unsoundE: false };
+  sb.f2 = canonConsts(fe, sb);
+  sb.F2 = canonConsts(Fe, sb);
+  const consistent = JSON.stringify([sa.f2, sa.F2]) === JSON.stringify([sb.f2, sb.F2]);
+  if (consistent) {
+    if (sb.atoms.size === 0 || sb.atoms.size > 10) return null;
+    return abstractRun(lisp, sb, sb.f2, sb.F2, variable, params, timeoutMs);
+  }
+  let ra = null;
+  if (sa.atoms.size > 0 && sa.atoms.size <= 10) {
+    ra = await abstractRun(lisp, sa, sa.f2, sa.F2, variable, params, timeoutMs);
+    if (ra.verdict === 'OK' || ra.verdict === 'WRONG') return { ...ra, detail: { ...ra.detail, blocked: [...blocked] } };
+  }
+  if (sb.atoms.size === 0 || sb.atoms.size > 10) return ra ? { ...ra, detail: { ...ra.detail, blocked: [...blocked] } } : null;
+  const rb = await abstractRun(lisp, sb, sb.f2, sb.F2, variable, params, timeoutMs);
+  if (rb.verdict === 'OK') return { ...rb, detail: { ...rb.detail, blocked: [...blocked], incons: true } };
+  if (rb.verdict === 'WRONG') return { verdict: 'UNVERIFIED', detail: { reason: 'замена констант несогласована (база атома вне атомов): опровержение по ней не засчитывается', atoms: [...sb.atoms.keys()], blocked: [...blocked] } };
+  return ra || rb;
+}
+async function abstractRun(lisp, st, f2, F2, variable, params, timeoutMs) {
   const names = [...st.atoms.values()];
   if (process.env.ORACLE_DEBUG) console.error('abstract:', JSON.stringify([...st.atoms.entries()]), '\n f2=', showTok(f2), '\n F2=', showTok(F2));
   // Два режима значений атомов: «far» (из [1/7, 1/2] и [2, 7]) и «near» (около 1: при больших показателях ζ^32 вдали от 1 переполняет
@@ -1257,6 +1350,9 @@ async function abstractConsts(lisp, f0, F0, variable, params, timeoutMs) {
   for (const mode of ['far', 'near']) {
     const mk = () => { const s = new Set(names); s.mode = mode; return s; };
     const v = await checkCore(lisp, showTok(f2), showTok(F2), variable, params.concat(names), timeoutMs, { pos: mk(), noAbstract: true, strictSets: true });
+    if (v.verdict === 'WRONG' && st.unsoundE) {
+      return { verdict: 'UNVERIFIED', detail: { reason: 'замена констант: e заменено параметром при функции, неявно содержащей e', atoms: [...st.atoms.keys()], mode } };
+    }
     if (v.verdict === 'WRONG') return { verdict: 'WRONG', detail: { ...v.detail, abstracted: [...st.atoms.keys()], mode } };
     if (v.verdict !== 'OK') { note = `${mode}: ${v.detail && v.detail.reason}`; continue; }
     // чувствительность — по каждому ВХОЖДЕНИЮ атома в F отдельно (подделка меняет одно вхождение; при сдвиге всех сразу эффект другой);
