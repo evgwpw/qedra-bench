@@ -468,6 +468,16 @@ async function checkCore(lisp, f, F, variable, params, timeoutMs, opts = {}) {
     if (adapt.ok) return { verdict: 'OK', detail: { how: 'adaptive-sets', ...adapt.ok } };
     verdict.detail.adaptive = adapt.note;
   }
+  // APPELL.UNVER: ответ с F₁ Аппеля / ₂F₁, аргументы которых вне круга сходимости на всей вещественной оси (форма источника:
+  // (a ± b)/(a + b·sin(c + d·x)), |·| ≥ 1 при вещественном x) — eval-num на вещественных точках отказывает, и верный ответ
+  // оставался UNVERIFIED. Проверка там, где ряд сходится: комплексные x с большой мнимой частью (|sin| велик, аргументы
+  // малы). Тождество dF = f в ≥ 7 различающих комплексных точках двух чистых наборов параметров доказывает его так же, как
+  // вещественные точки (F аналитична; подделка расходится во всех точках).
+  if (verdict && verdict.verdict === 'UNVERIFIED' && params.length > 0 && APPELL_RE.test(F)) {
+    const cx = await complexAxisPass(lisp, f, F, variable, params, ints, pos, timeoutMs);
+    if (cx.ok) return { verdict: 'OK', detail: { how: 'complex-axis', ...cx.ok } };
+    verdict.detail.complex_axis = cx.note;
+  }
   // Значения двойной точности переполняются во всех точках (exp(exp(16)), exp(x⁸·e³²), exp((2e²⁵/x)²) …): число
   // доказывается точно — D − f тождественно 0 при подстановке рациональной точки (simplify, а при остатке — expand).
   // Нужно ≥ 5 различных точек с точным нулём; любой точный ненуль — WRONG. Подделка в такой точке не обнуляется.
@@ -572,6 +582,118 @@ async function adaptivePass(lisp, f, F, variable, params, ints, sets, j, exactFn
   const d = decide(j2, false, strictSets);
   if (d.ok) return { ok: { points: d.points, strong: d.strong, tolerated: d.tolerated, noise: d.noise, random_sets: chosen.length, dropped_unseparated: sets.length - kept.length } };
   return { note: d.reason };
+}
+
+// APPELL.UNVER: проверка ответа с F₁/₂F₁ в комплексных точках с большой мнимой частью (re ∈ {0; 0,31; −0,43}, |im| ∈ {2…5}).
+// Ряд F₁ eval-num считает при |аргументов| ≤ 0,9; при |sin(c + d·x)| ≳ 5 аргументы вида (a ± b)/(a + b·sin) малы.
+// Строгий суд: набор «чист» — ≥ 3 совпадений dF = f (допуск CX_TOL·max(1,|f|)) и ни одного расхождения (в том числе «шума»
+// CX_TOL…1e-5); набор «провален» — расхождения без единого совпадения (иная ветвь степеней/корней при данных знаках
+// параметров); набор с совпадениями И расхождениями — отказ. Принятие: ≥ 2 чистых наборов, провалов не больше, чем чистых,
+// и ≥ 7 различающих совпадений (|f| ≤ LOW_MAX, «сильных» по isStrong) всего.
+const APPELL_RE = /appell|hypergeometric|hyper/i;
+// Допуск строже вещественного: аргументы F₁ при большой |Im x| малы (~e^−|Im d·x|), и возмущение аргумента на 1e-3 даёт
+// невязку 5e-9 при |Im| = 2, 5e-13 при 4, 5e-15 при 5 (проба подделки «x·1,001»); невязка верного ответа — ≤ 4e-15.
+// Поэтому допуск 1e-12, и принятие требует чувствительности: возмущение каждого вызова F₁ на 1e-3 обязано быть замечено
+// (≥ CX_SENS_NEEDED расходящихся точек) — иначе точки ничего не доказывают о слагаемом (cxSensitivity).
+const CX_TOL = 1e-12;
+const CX_SENS_NEEDED = 4;
+const CX_SENS_MAX_NODES = 8;
+const CX_AXIS_POINTS = [];
+for (const re of [0, 0.31, -0.43]) for (const im of [1, 1.5, 2, 3, 4, 5]) for (const sg of [1, -1]) CX_AXIS_POINTS.push([re, sg * im]);
+const CX_CLEAN_NEEDED = 2;
+const CX_LOW_NEEDED = 7;
+// пути к узлам appell-f1 / hypergeometric-* в разборе ответа
+function hypNodes(e, path = [], acc = []) {
+  if (!Array.isArray(e)) return acc;
+  if (typeof e[0] === 'string' && /^(appell|hypergeometric)/i.test(e[0])) acc.push(path);
+  for (let i = 1; i < e.length; i += 1) hypNodes(e[i], path.concat(i), acc);
+  return acc;
+}
+// узел с аргументом(ами) z (последние два у F₁, последний у ₂F₁), умноженными на 1 + 1/1000
+function scaleHypArgs(e, path) {
+  const walk = (u, p) => {
+    if (p.length === 0) {
+      const m = u.slice();
+      const isApp = /^appell/i.test(u[0]);
+      for (let k = (isApp ? Math.max(1, u.length - 2) : u.length - 1); k < u.length; k += 1) m[k] = ['*', '1001/1000', m[k]];
+      return m;
+    }
+    const c = u.slice();
+    c[p[0]] = walk(u[p[0]], p.slice(1));
+    return c;
+  };
+  return walk(e, path);
+}
+function cxAxisTally(rows) {
+  const t = { match: 0, strong: 0, low: 0, bad: 0, noise: 0 };
+  for (const row of rows) {
+    if (!Array.isArray(row[0])) continue;
+    const fv = toComplex(row[1]);
+    const dv = toComplex(row[2]);
+    if (!fv || !dv) continue;
+    const av = Math.hypot(fv[0], fv[1]);
+    const ad = Math.hypot(dv[0], dv[1]);
+    if (!Number.isFinite(av) || !Number.isFinite(ad) || av > BIG || ad > BIG) continue;
+    const absErr = Math.hypot(dv[0] - fv[0], dv[1] - fv[1]);
+    const err = absErr / Math.max(1, av);
+    if (process.env.ORACLE_DEBUG_CX) console.error('  cx', JSON.stringify(row[0]).slice(0, 40), 'f', av.toExponential(2), 'err', err.toExponential(2));
+    if (err <= CX_TOL) {
+      t.match += 1;
+      if (isStrong(av, absErr)) { t.strong += 1; if (av <= LOW_MAX) t.low += 1; }
+    } else if (err <= NOISE_MAX) t.noise += 1;
+    else t.bad += 1;
+  }
+  return t;
+}
+// Чувствительность: возмущённый ответ (один вызов F₁ за раз) обязан расходиться на этом же наборе параметров
+async function cxSensitivity(lisp, f, F, variable, params, values, timeoutMs) {
+  let e;
+  try { e = parseTok(F); } catch { return 'ответ не разобран'; }
+  const nodes = hypNodes(e);
+  if (nodes.length === 0) return 'нет вызовов F₁/₂F₁';
+  if (nodes.length > CX_SENS_MAX_NODES) return 'вызовов F₁/₂F₁ больше ' + CX_SENS_MAX_NODES;
+  for (const path of nodes) {
+    const rows = await sampleSet(lisp, f, showTok(scaleHypArgs(e, path)), variable, params, values, CX_AXIS_POINTS, timeoutMs);
+    const t = cxAxisTally(rows);
+    if (t.bad + t.noise < CX_SENS_NEEDED) return 'возмущение вызова F₁ не замечено (' + (t.bad + t.noise) + ' расхождений)';
+  }
+  return null;
+}
+// → { ok } | { note }: только комплексная проверка (для испытания подделок без долгих запасных путей)
+export async function complexAxisCheck(lisp, fText, F, variable, timeoutMs) {
+  const fRes = await lisp.math(fText, timeoutMs);
+  if (!fRes.ans || typeof fRes.ans.result !== 'string') return { note: 'f не разобрана' };
+  const params = paramsOf(fText, variable);
+  const ints = intParamsOf(fRes.ans.result + ' ' + F, params);
+  return complexAxisPass(lisp, fRes.ans.result, F, variable, params, ints, new Set(), timeoutMs);
+}
+async function complexAxisPass(lisp, f, F, variable, params, ints, pos, timeoutMs) {
+  const candidates = paramSets(params, ints).concat([altSet(params, ints)]);
+  for (let no = 0; no < 3; no += 1) { const rv = randomSet(params, ints, no); if (rv) candidates.push(rv); }
+  let clean = 0;
+  let failed = 0;
+  let low = 0;
+  let points = 0;
+  let firstClean = null;
+  const notes = [];
+  for (const raw of candidates) {
+    const values = posFix(raw, pos);
+    const rows = await sampleSet(lisp, f, F, variable, params, values, CX_AXIS_POINTS, timeoutMs);
+    const t = cxAxisTally(rows);
+    if (t.match + t.bad + t.noise === 0) { notes.push('набор не вычислился'); continue; }
+    if (t.match > 0 && (t.bad > 0 || t.noise > 0)) return { note: 'комплексные точки: набор частично совпал (' + t.match + '/' + t.bad + '/' + t.noise + ')' };
+    if (t.match === 0) { failed += 1; continue; }
+    if (t.match < 3) { notes.push('набор: совпадений меньше 3'); continue; }
+    clean += 1; low += t.low; points += t.match;
+    if (!firstClean) firstClean = values;
+    if (clean >= CX_CLEAN_NEEDED && low >= CX_LOW_NEEDED) break;
+  }
+  if (clean >= CX_CLEAN_NEEDED && failed <= clean && low >= CX_LOW_NEEDED) {
+    const sens = await cxSensitivity(lisp, f, F, variable, params, firstClean, timeoutMs);
+    if (sens) return { note: 'комплексные точки: ' + sens };
+    return { ok: { points, low, clean_sets: clean, failed_sets: failed } };
+  }
+  return { note: 'комплексные точки: чистых наборов ' + clean + ', провалов ' + failed + ', различающих ' + low + (notes.length ? '; ' + notes.join('; ') : '') };
 }
 
 // ---------- абстрактная функция F / F0 ----------
