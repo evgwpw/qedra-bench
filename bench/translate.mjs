@@ -17,7 +17,7 @@ const KEEP = new Set([
 ]);
 const ATOMS = { pi: 'pi', oo: 'inf', E: 'e', I: '%i' };
 const UNSUPPORTED = new Set([
-  'RootSum', 'Lambda', 'Integral', 'Limit', 'Product',
+  'RootSum', 'Lambda', 'Integral', 'Limit',
   'zoo', 'nan', 'GoldenRatio', 'EulerGamma', 'Catalan',
 ]);
 const ABSTRACT = /^F0?$/;
@@ -53,6 +53,11 @@ const SPECIAL = {
       parts.push(r.text.trim());
     }
     return `sum(${p[0]}, ${call.args[0].trim()}, ${parts[0]}, ${parts[1]})`;
+  },
+  // Product(f, (k, a, b)) → product(f, k, a, b) — тот же разбор, что у Sum
+  Product: (p, raw) => {
+    const s = SPECIAL.Sum(p, raw);
+    return s === null ? null : 'product' + s.slice(3);
   },
   // Derivative(f, x) → diff(f, x); Derivative(f, (x, n)) → diff(f, x, n)
   Derivative: (p, raw) => {
